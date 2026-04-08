@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Docker
+.data/
+
+# Variables de entorno (¡Seguridad!)
+.env
+
+# IDEs
+.vscode/
+.idea/
