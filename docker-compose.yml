@@ -1,33 +1,73 @@
-version: '3.8'
+version: "3.9"
 
 services:
-  # Servicio de Base de Datos
   db:
     image: postgres:15
-    container_name: mi_postgress
-    restart: always
+    container_name: sistema_garita_db
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: jefferson
-      POSTGRES_PASSWORD: 1234
-      POSTGRES_DB: testdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: sistemaGarita
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./backend/baseline_schema.sql:/docker-entrypoint-initdb.d/01_baseline_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sistemaGarita"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  # 2. Servicio de Backend
   backend:
-    build: ./backend             
-    container_name: fastapi_app
-    ports:
-      - "8000:8000"              
+    build:
+      context: ./backend/SistemaGaritaService
+      dockerfile: DockerFile
+    container_name: sistema_garita_backend
+    restart: unless-stopped
     depends_on:
-      - db                       
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend/SistemaGaritaService/.env
     environment:
-      DATABASE_URL: postgresql://jefferson:1234@db:5432/testdb
+      DB_USER: postgres
+      DB_PASSWORD: admin
+      DB_HOST: db
+      DB_NAME: sistemaGarita
+    ports:
+      - "8000:8000"
     volumes:
-      - ./backend:/app
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+      - ./backend/SistemaGaritaService:/app
+    command: uv run fastapi run app/main.py --host 0.0.0.0 --port 8000
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/docs')\""]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+
+  frontend:
+    image: node:20-alpine
+    container_name: sistema_garita_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    working_dir: /app
+    environment:
+      VITE_BASE_URL_SISTEMAGARITASERVICE: http://localhost:8000/
+      VITE_BASE_URL_AUTOCREDITA: http://localhost:8001/
+      VITE_COMMUNITY_NAME: Las Flores
+      VITE_COMMUNITY_TYPE_NAME: Residencial
+      VITE_INACTIVITY_MINUTES: 15
+      VITE_BASE_PATH: /
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
 
 volumes:
   postgres_data:

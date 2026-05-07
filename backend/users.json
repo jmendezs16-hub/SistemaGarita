@@ -1,0 +1,52 @@
+[
+  {
+    "password": "supADMIN",
+    "nombre": "Jefferson Mendez",
+    "direccion": "Calle 1",
+    "correo": "jefferson@correo.com",
+    "telefono": "12345678",
+    "noCasa": 0,
+    "idRol": 1,
+    "idTipoMiembro": 1
+  },
+  {
+    "password": "admin",
+    "nombre": "Kimberly Mendez",
+    "direccion": "Calle 2",
+    "correo": "kimberly@correo.com",
+    "telefono": "12345678",
+    "noCasa": 0,
+    "idRol": 2,
+    "idTipoMiembro": 1
+  },
+  {
+    "password": "admin",
+    "nombre": "Angie Galvez",
+    "direccion": "Calle 2",
+    "correo": "angie@correo.com",
+    "telefono": "12345678",
+    "noCasa": 0,
+    "idRol": 3,
+    "idTipoMiembro": 2
+  },
+  {
+    "password": "admin",
+    "nombre": "Jose Ramirez",
+    "direccion": "Calle 15",
+    "correo": "jose@correo.com",
+    "telefono": "12345678",
+    "noCasa": 15,
+    "idRol": 4,
+    "idTipoMiembro": 3
+  },
+  {
+    "password": "admin",
+    "nombre": "Jeremy Orozco",
+    "direccion": "Calle 15",
+    "correo": "jeremy@correo.com",
+    "telefono": "12345678",
+    "noCasa": 17,
+    "idRol": 4,
+    "idTipoMiembro": 3
+  }
+]

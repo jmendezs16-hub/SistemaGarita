@@ -1,0 +1,92 @@
+[
+  {
+    "usercode": "3",
+    "codigoUnico": "VN-A154",
+    "nombreVisitante": "Maria Lopez",
+    "identificacionVisitante": "0101-1990-00001",
+    "placaVehiculo": "P123ABC",
+    "idVehiculos": 1,
+    "direccionVisita": "Calle 15, Casa 15"
+  },
+  {
+    "usercode": "3",
+    "codigoUnico": "VN-A175",
+    "nombreVisitante": "Carlos Perez",
+    "identificacionVisitante": "0101-1988-00002",
+    "placaVehiculo": null,
+    "idVehiculos": 3,
+    "direccionVisita": "Calle 15, Casa 17"
+  },
+  {
+    "usercode": "3",
+    "codigoUnico": "VN-A154",
+    "nombreVisitante": "Ana Morales",
+    "identificacionVisitante": "0101-1995-00003",
+    "placaVehiculo": "P456DEF",
+    "idVehiculos": 2,
+    "direccionVisita": "Calle 15, Casa 15"
+  },
+  {
+    "usercode": "3",
+    "codigoUnico": "VN-A175",
+    "nombreVisitante": "Luis Gomez",
+    "identificacionVisitante": "0101-1987-00004",
+    "placaVehiculo": "C789GHI",
+    "idVehiculos": 4,
+    "direccionVisita": "Calle 15, Casa 17"
+  },
+  {
+    "usercode": "3",
+    "codigoUnico": "VN-A154",
+    "nombreVisitante": "Sofia Rivera",
+    "identificacionVisitante": "0101-1992-00005",
+    "placaVehiculo": null,
+    "idVehiculos": 3,
+    "direccionVisita": "Calle 15, Casa 15"
+  },
+  {
+    "usercode": "3",
+    "codigoUnico": "VN-A175",
+    "nombreVisitante": "Diego Castro",
+    "identificacionVisitante": "0101-1984-00006",
+    "placaVehiculo": "M321JKL",
+    "idVehiculos": 2,
+    "direccionVisita": "Calle 15, Casa 17"
+  },
+  {
+    "usercode": "3",
+    "codigoUnico": "VN-A154",
+    "nombreVisitante": "Valeria Navas",
+    "identificacionVisitante": "0101-1998-00007",
+    "placaVehiculo": "P654MNO",
+    "idVehiculos": 1,
+    "direccionVisita": "Calle 15, Casa 15"
+  },
+  {
+    "usercode": "3",
+    "codigoUnico": "VN-A175",
+    "nombreVisitante": "Roberto Diaz",
+    "identificacionVisitante": "0101-1986-00008",
+    "placaVehiculo": null,
+    "idVehiculos": 5,
+    "direccionVisita": "Calle 15, Casa 17"
+  },
+  {
+    "usercode": "3",
+    "codigoUnico": "VN-A154",
+    "nombreVisitante": "Paola Herrera",
+    "identificacionVisitante": "0101-1991-00009",
+    "placaVehiculo": "T987PQR",
+    "idVehiculos": 1,
+    "direccionVisita": "Calle 15, Casa 15"
+  },
+  {
+    "usercode": "3",
+    "codigoUnico": "VN-A175",
+    "nombreVisitante": "Fernando Ruiz",
+    "identificacionVisitante": "0101-1983-00010",
+    "placaVehiculo": "B741STU",
+    "idVehiculos": 4,
+    "direccionVisita": "Calle 15, Casa 17"
+  }
+]

@@ -1,0 +1,224 @@
+/* ActionButton.css */
+.action-button {
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.75;
+  min-width: 64px;
+  transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+              box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+              border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+              color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+/* Animación de resaltado */
+@keyframes pulse-highlight {
+  0% {
+    box-shadow: 0 0 0 0 rgba(100, 219, 228, 0.7);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(100, 219, 228, 0);
+    transform: scale(1.05);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(100, 219, 228, 0);
+    transform: scale(1);
+  }
+}
+
+.action-button-highlight {
+  animation: pulse-highlight 1.5s ease-in-out infinite;
+}
+
+.action-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Variantes */
+.action-button-primary {
+  background-color: #64DBE4;
+  color: #003865;
+  border-color: #64DBE4;
+}
+
+.action-button-primary:hover:not(:disabled) {
+  background-color: #4CCCD6;
+  border-color: #4CCCD6;
+}
+
+.action-button-danger {
+  background-color: transparent;
+  color: #CB2533;
+  border-color: #CB2533;
+}
+
+.action-button-danger:hover:not(:disabled) {
+  background-color: #bd212eff;
+  border-color: #bd212eff;
+  color: #ffffff;
+}
+
+.action-button-success {
+  background-color: #28a745;
+  color: #212529;
+  border-color: #28a745;
+}
+
+.action-button-success:hover:not(:disabled) {
+  background-color: #218838;
+  border-color: #218838;
+}
+
+.action-button-warning {
+  background-color: #ffc107;
+  color: #212529;
+  border-color: #ffc107;
+}
+
+.action-button-warning:hover:not(:disabled) {
+  background-color: #e0a800;
+  border-color: #e0a800;
+}
+
+.action-button-info {
+  background-color: #003865;
+  color: #ffffff;
+  border-color: #003865;
+}
+
+.action-button-info:hover:not(:disabled) {
+  background-color: #002545;
+  border-color: #002545;
+}
+
+.action-button-secondary {
+  background-color: transparent;
+  color: #6c757d;
+  border-color: #6c757d;
+}
+
+.action-button-secondary:hover:not(:disabled) {
+  background-color: #6c757d;
+  border-color: #6c757d;
+  color: #ffffff;
+}
+
+/* Tamaños */
+.action-button-small {
+  padding: 4px 10px;
+  font-size: 0.8125rem;
+}
+
+.action-button-medium {
+  padding: 6px 16px;
+  font-size: 0.875rem;
+}
+
+.action-button-large {
+  padding: 8px 22px;
+  font-size: 0.9375rem;
+}
+
+/* Espaciado del icono */
+.action-button-icon {
+  margin-right: 8px;
+  font-size: 1.125rem;
+}
+
+.action-button-icon-only {
+  margin-right: 0;
+}
+
+/* Margenes */
+.action-button-margin-right {
+  margin-right: 8px;
+}
+
+/* Variante dedicada para preregistro de visita */
+.action-button.btn-preregistro-visit {
+  min-width: 220px;
+  height: 50px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid #2e7d32;
+  background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  box-shadow: 0 4px 10px rgba(46, 125, 50, 0.22);
+}
+
+.action-button.btn-preregistro-visit .action-button-icon {
+  color: #ffffff;
+  font-size: 1.1rem;
+}
+
+.action-button.btn-preregistro-visit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #348a38 0%, #246b28 100%);
+  border-color: #246b28;
+  box-shadow: 0 8px 16px rgba(27, 94, 32, 0.3);
+}
+
+.action-button.btn-preregistro-visit:disabled {
+  opacity: 0.7;
+}
+
+.action-button.btn-preregistro-visit.btn-preregistro-visit-cancel {
+  border: 1px solid #cfd4da;
+  background: #f8f9fa;
+  color: #4b5563;
+  box-shadow: 0 2px 8px rgba(107, 114, 128, 0.15);
+}
+
+.action-button.btn-preregistro-visit.btn-preregistro-visit-cancel .action-button-icon {
+  color: #4b5563;
+}
+
+.action-button.btn-preregistro-visit.btn-preregistro-visit-cancel:hover:not(:disabled) {
+  background: #e9ecef;
+  border-color: #adb5bd;
+  color: #374151;
+  box-shadow: 0 6px 14px rgba(107, 114, 128, 0.2);
+}
+
+/* Botón de Dar Salida - Rojo */
+.action-button.btn-dar-salida {
+  min-width: 140px;
+  height: 50px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid #D64545;
+  background: linear-gradient(135deg, #D64545 0%, #B93737 100%);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  box-shadow: 0 4px 10px rgba(214, 69, 69, 0.22);
+}
+
+.action-button.btn-dar-salida .action-button-icon {
+  color: #ffffff;
+  font-size: 1.1rem;
+}
+
+.action-button.btn-dar-salida:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #E05555 0%, #C94343 100%);
+  border-color: #C94343;
+  box-shadow: 0 8px 16px rgba(185, 55, 55, 0.3);
+}
+
+.action-button.btn-dar-salida:disabled {
+  opacity: 0.7;
+}

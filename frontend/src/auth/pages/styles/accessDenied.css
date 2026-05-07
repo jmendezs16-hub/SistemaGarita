@@ -1,0 +1,210 @@
+.access-denied-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1F3D2B 0%, #005a8e 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.access-denied-container::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(31, 61, 43, 0.1) 0%, transparent 70%);
+  animation: pulse 4s ease-in-out infinite;
+}
+
+.access-denied-container::after {
+  content: '';
+  position: absolute;
+  bottom: -50%;
+  left: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(31, 61, 43, 0.08) 0%, transparent 70%);
+  animation: pulse 4s ease-in-out infinite 2s;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.access-denied-content {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 60px 40px;
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  position: relative;
+  z-index: 1;
+  animation: slideIn 0.6s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.access-denied-icon-wrapper {
+  margin-bottom: 30px;
+  display: inline-block;
+  padding: 25px;
+  background: linear-gradient(135deg, #1F3D2B 0%, #082e24 100%);
+  border-radius: 50%;
+  animation: iconBounce 0.8s ease-out;
+}
+
+@keyframes iconBounce {
+  0% {
+    transform: scale(0);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.access-denied-icon {
+  font-size: 90px !important;
+  color: #1F3D2B;
+}
+
+.access-denied-title {
+  color: #1F3D2B;
+  font-weight: 700 !important;
+  margin-bottom: 10px !important;
+  font-size: 2.5rem !important;
+}
+
+.access-denied-subtitle {
+  color: #38bb6c;
+  font-weight: 600 !important;
+  margin-bottom: 25px !important;
+  font-size: 1.3rem !important;
+}
+
+.access-denied-message {
+  color: #333333;
+  margin-bottom: 15px !important;
+  font-size: 1.1rem !important;
+  line-height: 1.6;
+}
+
+.access-denied-help {
+  color: #666666;
+  margin-bottom: 40px !important;
+  font-size: 0.95rem !important;
+  font-style: italic;
+}
+
+.access-denied-buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background-color: #1F3D2B !important;
+  color: #ffffff !important;
+  padding: 12px 32px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  text-transform: none !important;
+  font-size: 1rem !important;
+  transition: all 0.3s ease !important;
+  box-shadow: 0 4px 12px rgba(56, 187, 108, 0.3) !important;
+}
+
+.btn-primary:hover {
+  background-color: #38bb6c !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(56, 187, 108, 0.4) !important;
+}
+  
+.btn-secondary {
+  border-color: #1F3D2B !important;
+  color: #1F3D2B !important;
+  padding: 12px 32px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  text-transform: none !important;
+  font-size: 1rem !important;
+  transition: all 0.3s ease !important;
+  border-width: 2px !important;
+}
+
+.btn-secondary:hover {
+  background-color: rgba(0, 56, 101, 0.05) !important;
+  border-color: #38bb6c !important;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .access-denied-content {
+    padding: 40px 30px;
+  }
+
+  .access-denied-title {
+    font-size: 2rem !important;
+  }
+
+  .access-denied-subtitle {
+    font-size: 1.1rem !important;
+  }
+
+  .access-denied-message {
+    font-size: 1rem !important;
+  }
+
+  .access-denied-icon {
+    font-size: 60px !important;
+  }
+
+  .access-denied-icon-wrapper {
+    padding: 20px;
+  }
+
+  .access-denied-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .access-denied-content {
+    padding: 30px 20px;
+  }
+
+  .access-denied-title {
+    font-size: 1.75rem !important;
+  }
+}

@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css?family=Open+Sans');
+
+:root {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 16px;
+  background-color: #fff;
+}
+
+html {
+  font-size: 10px;
+  box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Open Sans', sans-serif;
+  line-height: 1.8;
+}
+
+.input-helperText {
+  font-family: 'Open Sans', sans-serif !important;
+  font-size: 12px !important;
+  line-height: 19px !important;
+  color: #d32f2f !important;
+  margin-bottom: 0 !important;
+  margin-left: 0 !important;
+}
+
+.btnPrimary-iteracion {
+  text-transform: uppercase !important;
+  background-color: #1f3d2b !important;
+  padding: 3.5% !important;
+  color: #fdfdfd !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  transition: background-color 0.8s ease, transform 0.3s ease;
+}
+
+.btnPrimary-iteracion:hover {
+  background-color: #38bb6c !important;
+  color: #292929 !important;
+}
+
+.btnPrimary-iteracion:active {
+  background-color: #0d2918 !important;
+  color: #fdfdfd !important;
+}
+
+.btnPrimary-iteracion:disabled {
+  background-color: #9ea2a2 !important;
+  color: #292929 !important;
+}

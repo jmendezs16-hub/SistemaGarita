@@ -1,0 +1,15 @@
+[project]
+name = "SistemaGaritaService"
+version = "0.1.0"
+description = "Servicio de Autenticación y Autorización"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.118.0",
+    "python-dotenv>=1.1.1",
+    "python-jose[cryptography]>=3.5.0",
+    "sqlalchemy>=2.0.25",
+    "psycopg2-binary>=2.9.9",
+    "passlib>=1.7.4",
+    "bcrypt>=4.1,<5",
+]

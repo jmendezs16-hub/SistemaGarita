@@ -1,0 +1,36 @@
+```
+└── 📁src
+    └── 📁auth
+        └── 📁components
+        └── 📁context
+        └── index.js
+        └── 📁pages
+            └── index.js
+            └── 📁styles
+        └── 📁types
+            └── types.js
+    └── 📁helpers
+    └── 📁hooks
+    └── main.jsx
+    └── 📁Prestamos
+        └── 📁components
+            └── 📁cuentasComponents
+                └── index.js
+            └── Dashboard.jsx
+        └── 📁router
+        └── 📁styles
+    └── PrestamosApp.jsx
+    └── 📁Public
+        └── 📁styles
+            └── normalize.css
+    └── 📁router
+        └── AppRouter.jsx
+    └── 📁ui
+        └── 📁components
+            └── index.js
+            └── SideBar.jsx
+        └── index.js
+        └── 📁styles
+            └── App.css
+            └── sideBar.css
+```
