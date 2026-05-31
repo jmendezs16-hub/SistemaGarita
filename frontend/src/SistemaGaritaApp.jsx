@@ -1,7 +1,7 @@
 import { RouterProvider } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./auth/context/AuthProvider";
-import { appRouter } from "./router/appRouter";
+import { appRouter } from "./router/AppRouter";
 import "./config/AxiosConfig";
 
 const queryClient = new QueryClient();

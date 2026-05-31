@@ -119,83 +119,48 @@ El sistema está diseñado para ser escalable, seguro y fácil de mantener.
 
 ## Instalación
 
-### Opción 1: Docker (Recomendado)
+> El proyecto se ejecuta **exclusivamente con Docker**. No hay instalación local ni
+> pasos híbridos: se clona, se copia el `.env` y se levanta. No se necesita Python,
+> Node ni `uv` en la máquina.
 
 #### Requisitos previos
-- Docker Desktop instalado y corriendo
-- docker-compose instalado
+- Docker Desktop instalado y corriendo (incluye Docker Compose).
 
 #### Pasos
 
 ```bash
 # 1. Clonar/descargar el proyecto
-cd tu-directorio
 cd SistemaGarita
 
-# 2. Levantar los 3 servicios
+# 2. Crear el .env del backend a partir del ejemplo (obligatorio)
+cd backend/SistemaGaritaService
+cp .env.example .env            # Linux/macOS
+#   copy .env.example .env      # Windows CMD
+#   Copy-Item .env.example .env # PowerShell
+cd ../..
+
+# 3. Levantar todo
 docker compose up -d
 
-# 3. Esperar 10-15 segundos a que levante todo
-
-# 4. Verificar que todo está corriendo
+# 4. Verificar estado
 docker compose ps
 
 # 5. Acceder
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:8000/docs
-- Base de datos: localhost:5432
+#    Frontend:     http://localhost:5173
+#    Backend/docs: http://localhost:8000/docs
+#    Base de datos: localhost:5432
 ```
 
-#### Cargar datos de prueba
+#### Datos de prueba (automáticos)
+
+No requiere ningún paso manual. Al levantar el stack, dos servicios *one-shot* siembran datos:
+- **`seed`**: crea usuarios, preregistros y visitas llamando a la API del backend.
+- **`seed-demo`**: inserta historial demo (varios meses/horas, visitantes que repiten) para que las gráficas del dashboard sean ilustrativas.
+
+Ambos son **idempotentes** (no duplican en cada `up`). Para reiniciar con datos limpios:
 
 ```bash
-# Opción A: Manual (recomendado)
-cd backend/SistemaGaritaService
-.venv\Scripts\python.exe scripts/bulk_create_users.py --input ../../users.json
-
-# Opción B: Con Docker profile
-docker compose --profile seed up seed_users
-```
-
-### Opción 2: Instalación Local (Windows)
-
-#### Backend
-
-```bash
-# 1. Ir a la carpeta backend
-cd backend/SistemaGaritaService
-
-# 2. Crear ambiente virtual
-python -m venv .venv
-
-# 3. Activar ambiente
-.venv\Scripts\activate
-
-# 4. Instalar dependencias
-pip install -r requirements.txt
-# o con UV
-uv sync
-
-# 5. Configurar .env (ver sección Configuración)
-# Crear archivo .env en backend/SistemaGaritaService
-
-# 6. Ejecutar servidor
-uvicorn app.main:app --reload
-```
-
-#### Frontend
-
-```bash
-# 1. Ir a la carpeta frontend
-cd frontend
-
-# 2. Instalar dependencias
-npm install
-
-# 3. Crear .env.local (ver sección Configuración)
-
-# 4. Ejecutar dev server
-npm run dev
+docker compose down -v && docker compose up -d
 ```
 
 ---
@@ -206,27 +171,23 @@ npm run dev
 
 **Archivo:** `backend/SistemaGaritaService/.env`
 
+El código arma la conexión a partir de variables individuales (no usa una sola `DATABASE_URL`).
+Basta copiar `.env.example` a `.env`:
+
 ```env
 # ============ BASE DE DATOS ============
-DATABASE_URL=postgresql://postgres:password@localhost:5432/SistemaGarita
-# Formato: postgresql://usuario:password@host:puerto/base_datos
+DB_USER=postgres
+DB_PASSWORD=admin
+DB_HOST=db          # 'db' dentro de Docker (nombre del servicio)
+DB_NAME=sistemaGarita
 
 # ============ JWT ============
-JWT_SECRET_KEY=tu-clave-secreta-super-segura-min-32-caracteres
-JWT_ALGORITHM=HS256
-JWT_EXPIRE_MINUTES=30
-# Cambiar SECRET_KEY en producción: generar con: openssl rand -hex 32
-
-# ============ SERVIDOR ============
-HOST=0.0.0.0
-PORT=8000
-DEBUG=False
-# En producción: DEBUG=False siempre
-
-# ============ LOGS ============
-LOG_LEVEL=INFO
-# Opciones: DEBUG, INFO, WARNING, ERROR, CRITICAL
+JWT_SECRET_KEY=cambia-esta-clave-por-una-larga-y-secreta-de-min-32-chars
+JWT_EXPIRE_MINUTES=15
 ```
+
+> En Docker, el bloque `environment:` del `docker-compose.yml` sobreescribe las
+> variables `DB_*`; aun así el archivo `.env` debe existir o `docker compose up` falla.
 
 ### Variables de Entorno Frontend
 
@@ -673,8 +634,8 @@ docker compose logs -f [servicio]
 docker compose exec backend bash
 docker compose exec db psql -U postgres
 
-# Cargar usuarios de prueba
-.venv\Scripts\python.exe scripts/bulk_create_users.py --input ../../users.json
+# Reseembrar datos (borra y recrea: vuelven a correr seed y seed-demo)
+docker compose down -v && docker compose up -d
 
 # Reconstruir imagen
 docker compose build --no-cache backend

@@ -46,6 +46,13 @@
     width: 32%;   
   }
 
+  .login-title{
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    margin: 0;
+  }
+
   .login-sideRight-form{
     align-items: center;    
     display: grid;    

@@ -27,6 +27,7 @@ import { fixUTF8 } from "../../helpers/funciones";
 import { getTipoVisitaLabel } from "../constants/tiposVisitaMap";
 import FilterListIcon from '@mui/icons-material/FilterList';
 import SearchIcon from '@mui/icons-material/Search';
+import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 
 
 const INITIAL_SPECIFIC_FILTERS = {
@@ -88,7 +89,9 @@ export const HistorialVisitas = () => {
 
   // Inicializar consulta con filtros por defecto al cargar - SOLO UNA VEZ
   useEffect(() => {
-    const today = new Date().toISOString().split("T")[0]; // Formato YYYY-MM-DD
+    // Fecha LOCAL (no UTC) para que el valor sugerido sea el día de hoy en Guatemala.
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     const initialFilters = {
       fechaIngreso: today,
       fechaSalida: "",
@@ -205,7 +208,7 @@ export const HistorialVisitas = () => {
       usercode: String(user?.name || ""),
       idRegistryVisit: Number(row.idRegistroVisita),
       idDatosVisita: Number(row.idDatosVisita),
-      fechaFinVisita: new Date().toISOString(),
+      // La hora de salida la fija el backend en hora local (Guatemala).
       idEstadoVisita: 3,
     });
   };
@@ -294,23 +297,90 @@ export const HistorialVisitas = () => {
     [emptyRows, page]
   );
 
+  // Estilos locales de celdas (refinan el look sin tocar el estilo compartido).
+  const bodyRow = {
+    ...styles.tableBodyRows,
+    transition: "background-color .15s ease",
+    "&:nth-of-type(odd)": { backgroundColor: "#F6FBF8" },
+    "&:hover": { backgroundColor: "#EAF7F0" },
+    "& .MuiTableCell-root": { textAlign: "center", textWrap: "wrap" },
+  };
+  const bodyCell = {
+    color: "#374151",
+    fontWeight: 500,
+    fontSize: "0.85rem",
+    borderBottom: "1px solid #EDF2EF",
+  };
+  const bodyCellStrong = { ...bodyCell, color: "#123B2F", fontWeight: 700 };
+  const bodyCellDate = {
+    ...bodyCell,
+    color: "#1F3D2B",
+    fontWeight: 600,
+    fontFamily: 'Consolas, "Courier New", monospace',
+    fontSize: "0.85rem",
+    whiteSpace: "nowrap",
+  };
+
+  // Pildora de color reutilizable.
+  const pillSx = ({ bg, color, border }) => ({
+    display: "inline-block",
+    px: 1.25,
+    py: 0.4,
+    borderRadius: "999px",
+    fontSize: "0.72rem",
+    fontWeight: 700,
+    letterSpacing: "0.3px",
+    textTransform: "uppercase",
+    bgcolor: bg,
+    color,
+    border: `1px solid ${border}`,
+    whiteSpace: "nowrap",
+  });
+
+  const renderEstadoPill = (estado) => {
+    const e = String(estado || "").trim().toLowerCase();
+    let cfg;
+    if (e === "finalizada") cfg = { bg: "#E5E7EB", color: "#374151", border: "#D1D5DB" };
+    else if (e === "en curso") cfg = { bg: "rgba(56,187,108,0.18)", color: "#1B5E20", border: "rgba(46,125,50,0.45)" };
+    else if (e === "pendiente") cfg = { bg: "rgba(255,193,7,0.22)", color: "#8A5A00", border: "rgba(216,158,46,0.55)" };
+    else cfg = { bg: "#F1F5F9", color: "#475569", border: "#E2E8F0" };
+    return <Box component="span" sx={pillSx(cfg)}>{estado || "—"}</Box>;
+  };
+
+  const renderTipoVisitaPill = (tipo) => {
+    const t = String(tipo || "").trim().toLowerCase();
+    const cfg = t.includes("prereg")
+      ? { bg: "rgba(31,122,91,0.14)", color: "#1F7A5B", border: "rgba(31,122,91,0.4)" }
+      : { bg: "rgba(79,70,229,0.12)", color: "#4338CA", border: "rgba(79,70,229,0.35)" };
+    return <Box component="span" sx={pillSx(cfg)}>{tipo || "—"}</Box>;
+  };
+
   return (
     <Box>
       <Paper sx={styles.paperFilterContainer}>
-        <Typography
-          variant="h4"
-          gutterBottom
-          fontWeight={700}
-          color="#1F2937"
+        <Box
           sx={{
-            textAlign: "center",
-            letterSpacing: "0.4px",
-            fontSize: { md: "2rem", sm: "1.7rem", xs: "1.45rem" },
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 1.25,
             marginBottom: "20px",
           }}
         >
-          Historial de Visitas
-        </Typography>
+          <HistoryOutlinedIcon sx={{ fontSize: 34, color: "#1F7A5B" }} />
+          <Typography
+            variant="h4"
+            fontWeight={800}
+            sx={{
+              color: "#1F3D2B",
+              textAlign: "center",
+              letterSpacing: "0.4px",
+              fontSize: { md: "2rem", sm: "1.7rem", xs: "1.45rem" },
+            }}
+          >
+            Historial de Visitas
+          </Typography>
+        </Box>
 
         <Box
           sx={{
@@ -607,25 +677,31 @@ export const HistorialVisitas = () => {
 
             <TableBody>
               {paginatedVisitas.map((row) => (
-                <TableRow key={row.idRegistroVisita} sx={styles.tableBodyRows}>
-                  <TableCell sx={styles.tableBodyCell}>{row.fechaHoraIngreso}</TableCell>
-                  <TableCell sx={styles.tableBodyCell}>{row.fechaHoraSalida}</TableCell>
+                <TableRow key={row.idRegistroVisita} sx={bodyRow}>
+                  <TableCell sx={bodyCellDate}>{row.fechaHoraIngreso}</TableCell>
+                  <TableCell sx={bodyCellDate}>
+                    {row.fechaHoraSalida || "—"}
+                  </TableCell>
                   {canViewCodigoVecino && (
-                    <TableCell sx={styles.tableBodyCell}>{row.codigoVecino}</TableCell>
+                    <TableCell sx={bodyCell}>{row.codigoVecino}</TableCell>
                   )}
                   {canViewCodigoVecino && (
-                    <TableCell sx={styles.tableBodyCell}>{fixUTF8(row.nombreVecino)}</TableCell>
+                    <TableCell sx={bodyCell}>{fixUTF8(row.nombreVecino)}</TableCell>
                   )}
-                  <TableCell sx={styles.tableBodyCell}>{fixUTF8(row.nombreVisitante)}</TableCell>                  
-                  <TableCell sx={styles.tableBodyCell}>{fixUTF8(row.tipoVehiculo)}</TableCell>
+                  <TableCell sx={bodyCellStrong}>{fixUTF8(row.nombreVisitante)}</TableCell>
+                  <TableCell sx={bodyCell}>{fixUTF8(row.tipoVehiculo)}</TableCell>
                   {canViewPlaca && (
-                    <TableCell sx={styles.tableBodyCell}>{row.placa}</TableCell>
+                    <TableCell sx={bodyCell}>{row.placa || "—"}</TableCell>
                   )}
-                  <TableCell sx={styles.tableBodyCell}>{fixUTF8(row.tipoDeVisita)}</TableCell>
-                  <TableCell sx={styles.tableBodyCell}>{fixUTF8(row.direccionVisita)}</TableCell>
-                  <TableCell sx={styles.tableBodyCell}>{row.nombreUsuarioSeguridad}</TableCell>
+                  <TableCell sx={bodyCell}>
+                    {renderTipoVisitaPill(fixUTF8(row.tipoDeVisita))}
+                  </TableCell>
+                  <TableCell sx={bodyCell}>{fixUTF8(row.direccionVisita)}</TableCell>
+                  <TableCell sx={bodyCell}>{row.nombreUsuarioSeguridad || "—"}</TableCell>
                   {canViewEstadoVisita && (
-                    <TableCell sx={styles.tableBodyCell}>{row.descripcionEstadoVisita}</TableCell>
+                    <TableCell sx={bodyCell}>
+                      {renderEstadoPill(row.descripcionEstadoVisita)}
+                    </TableCell>
                   )}
                   {canUseDarSalida && (
                     <TableCell

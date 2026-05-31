@@ -1,9 +1,11 @@
 import { Paper, Box, Typography } from "@mui/material";
+import HowToRegOutlinedIcon from "@mui/icons-material/HowToRegOutlined";
+import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
+import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import { SnackBarMessage } from "../../main/components/SnackBarMessage.jsx";
-import { useStylesTableSX } from "../../main/stylesTableSX.js";
 import { useStylesSXGenerales } from "../../main/stylesSX.js";
 import { ActionButton } from "../../main/components/ActionButton.jsx";
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import { InputTextPrefab } from "../../main/components/InputTextPrefab.jsx";
 import { SelectPrefab } from "../../main/components/SelectPrefab.jsx";
 import { useForm } from "../../hooks/useForm.js";
@@ -45,13 +47,46 @@ export const RegistroVisita = () => {
     idEstadoVisitante,
     codigoQR,
     codigoUnicoVecino,
-    onInputChange: onVisitInputChange,
-    onInputChange: onQRInputChange,
+    onInputChange,
     onLoadForm,
     onResetForm,
   } = useForm(initialVisitForm);
-  const styles = useStylesTableSX();
   const stylesGenerales = useStylesSXGenerales();
+
+  // Estilos locales del modulo (look de tarjeta).
+  const cardPaper = {
+    width: "100%",
+    maxWidth: "760px",
+    bgcolor: "#FFFFFF",
+    borderRadius: "18px",
+    p: { xs: 2.5, md: 4 },
+    boxShadow: "0 10px 30px rgba(16,43,29,0.10)",
+    border: "1px solid rgba(56,187,108,0.18)",
+  };
+  const iconBadge = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: 56,
+    height: 56,
+    borderRadius: "50%",
+    bgcolor: "rgba(56,187,108,0.12)",
+    color: "#1F7A5B",
+  };
+  const sectionCard = {
+    bgcolor: "#F6FBF8",
+    border: "1px solid rgba(56,187,108,0.22)",
+    borderRadius: "14px",
+    p: { xs: 2, md: 3 },
+    mt: 2,
+  };
+  const sectionHeader = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 1,
+    mb: 2.5,
+  };
 
   const [openMessage, setOpenMessage] = useState(false);
   const [message, setMessage] = useState({
@@ -70,10 +105,16 @@ export const RegistroVisita = () => {
 
   const [moduleErrors, setModuleErrors] = useState({});
 
-  const vehicleOptions = (vehicleOptionsData?.vehiculos || []).map((vehiculo) => ({
+  const vehicleOptions = (vehicleOptionsData || []).map((vehiculo) => ({
     value: String(vehiculo.idVehiculos),
     label: fixUTF8(vehiculo.descripcion),
   }));
+
+  // La placa es obligatoria salvo que el tipo de vehiculo sea "Peaton".
+  const selectedVehicleLabel =
+    vehicleOptions.find((opcion) => opcion.value === idVehiculos)?.label || "";
+  const isPeaton = selectedVehicleLabel.trim().toLowerCase().startsWith("peat");
+  const placaRequerida = Boolean(idVehiculos) && !isPeaton;
 
   const addModuleError = (keyName) => {
     setModuleErrors((prev) => ({
@@ -92,6 +133,13 @@ export const RegistroVisita = () => {
 
   const onAddErrors = addModuleError;
   const onDelErrors = deleteModuleError;
+
+  // Si el visitante es peaton, la placa no aplica: limpiamos cualquier error previo.
+  useEffect(() => {
+    if (isPeaton) {
+      deleteModuleError("placaVehiculo");
+    }
+  }, [isPeaton]);
 
   const handleBuscarQR = async (e) => {
     e.preventDefault();
@@ -157,10 +205,19 @@ export const RegistroVisita = () => {
       return;
     }
 
-    if (!nombreVisitante || !placaVehiculo || !idVehiculos || !direccionVisita) {
+    if (!nombreVisitante || !idVehiculos || !direccionVisita) {
       setMessage({
         tipo: "error",
         message: "Campos vacios o incompletos",
+      });
+      setOpenMessage(true);
+      return;
+    }
+
+    if (placaRequerida && !placaVehiculo) {
+      setMessage({
+        tipo: "error",
+        message: "La placa es obligatoria para este tipo de vehiculo",
       });
       setOpenMessage(true);
       return;
@@ -191,7 +248,7 @@ export const RegistroVisita = () => {
           codigoUnico: `VN-${codigoUnicoVecino.trim()}`,
           nombreVisitante,
           identificacionVisitante: identificacionVisitante || null,
-          placaVehiculo: placaVehiculo || null,
+          placaVehiculo: isPeaton ? null : placaVehiculo || null,
           idVehiculos: Number(idVehiculos),
           direccionVisita,
         });
@@ -211,7 +268,7 @@ export const RegistroVisita = () => {
           idDatosVisita: Number(idDatosVisita),
           nombreVisitante,
           identificacionVisitante,
-          placaVehiculo,
+          placaVehiculo: isPeaton ? null : placaVehiculo,
           idVehiculos: idVehiculos ? Number(idVehiculos) : null,
           direccionVisita,
           idEstadoVisitante: idEstadoVisitante ? Number(idEstadoVisitante) : null,
@@ -261,8 +318,15 @@ export const RegistroVisita = () => {
   };
 
   return (
-    <Box>
-      <Paper sx={styles.paperFilterContainer}>
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "center",
+        px: { xs: 1.5, md: 3 },
+        py: { xs: 1, md: 2 },
+      }}
+    >
+      <Paper elevation={3} sx={cardPaper}>
         {openMessage && (
           <SnackBarMessage
             open={openMessage}
@@ -272,33 +336,46 @@ export const RegistroVisita = () => {
           />
         )}
 
-        <Typography
-          variant="h4"
-          gutterBottom
-          fontWeight={700}
-          color="#1F2937"
+        {/* Encabezado */}
+        <Box
           sx={{
-            textAlign: "center",
-            letterSpacing: "0.4px",
-            fontSize: { md: "2rem", sm: "1.7rem", xs: "1.45rem" },
-            marginBottom: "20px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 1,
+            mb: 3,
           }}
         >
-          Registro de Visita
-        </Typography>
+          <Box sx={iconBadge}>
+            <HowToRegOutlinedIcon sx={{ fontSize: 32 }} />
+          </Box>
+          <Typography
+            variant="h4"
+            fontWeight={800}
+            sx={{
+              color: "#1F3D2B",
+              textAlign: "center",
+              letterSpacing: "0.4px",
+              fontSize: { xs: "1.5rem", sm: "1.7rem", md: "2rem" },
+            }}
+          >
+            Registro de Visita
+          </Typography>
+          <Box
+            sx={{ width: 64, height: 4, borderRadius: 2, bgcolor: "#38bb6c" }}
+          />
+        </Box>
 
         {showQrSection && (
-          <>
-            <Box sx={{ marginTop: "24px" }}>
+          <Box sx={sectionCard}>
+            <Box sx={sectionHeader}>
+              <QrCode2OutlinedIcon sx={{ fontSize: 26, color: "#1F7A5B" }} />
               <Typography
                 variant="h5"
-                gutterBottom
-                fontWeight={600}
-                color="#2E5E4E"
+                fontWeight={700}
                 sx={{
-                  marginBottom: "28px",
-                  textAlign: "center",
-                  fontSize: { md: "1.35rem", sm: "1.2rem", xs: "1.05rem" },
+                  color: "#2E5E4E",
+                  fontSize: { xs: "1.05rem", sm: "1.2rem", md: "1.3rem" },
                 }}
               >
                 ¿La visita posee QR?
@@ -309,7 +386,7 @@ export const RegistroVisita = () => {
               <InputTextPrefab
                 defaultValue={codigoQR}
                 maxLength={60}
-                onInputChange={onQRInputChange}
+                onInputChange={onInputChange}
                 onAddErrors={onAddErrors}
                 onDelErrors={onDelErrors}
                 placeholder={"¿Cual es el codigo QR?"}
@@ -319,44 +396,53 @@ export const RegistroVisita = () => {
               />
             </Box>
 
-            <Box sx={styles.paperFilterContainer}>
-              <Box sx={stylesGenerales.alignCenterComponents}>
-                <ActionButton
-                  id="btnBuscarQR"
-                  text="Buscar"
-                  color="secondary"
-                  className="btn-preregistro-visit"
-                  onClick={handleBuscarQR}
-                  marginRight
-                  style={{ height: "50px" }}
-                  isLoading={isLoadingQrSearch}
-                />
-                <ActionButton
-                  id="btnNuevaVisita"
-                  text="Nueva visita"
-                  color="secondary"
-                  className="btn-preregistro-visit btn-preregistro-visit-cancel"
-                  onClick={handleSinQR}
-                  marginRight
-                  style={{ height: "50px" }}
-                />
-              </Box>
+            <Box sx={{ ...stylesGenerales.alignCenterComponents, mt: 2.5 }}>
+              <ActionButton
+                id="btnBuscarQR"
+                text="Buscar"
+                color="secondary"
+                className="btn-preregistro-visit"
+                onClick={handleBuscarQR}
+                marginRight
+                style={{ height: "50px" }}
+                isLoading={isLoadingQrSearch}
+              />
+              <ActionButton
+                id="btnNuevaVisita"
+                text="Nueva visita"
+                color="secondary"
+                className="btn-preregistro-visit btn-preregistro-visit-cancel"
+                onClick={handleSinQR}
+                marginRight
+                style={{ height: "50px" }}
+              />
             </Box>
-          </>
+          </Box>
         )}
 
         {showVisitForm && (
-          <Box sx={styles.paperFilterContainer}>
-            <Typography
-              variant="h6"
-              fontWeight={700}
-              color="#1F2937"
-              sx={{ marginBottom: "14px" }}
-            >
-              Datos de la visita
-            </Typography>
+          <Box sx={sectionCard}>
+            <Box sx={sectionHeader}>
+              <BadgeOutlinedIcon sx={{ fontSize: 24, color: "#1F7A5B" }} />
+              <Typography
+                variant="h6"
+                fontWeight={700}
+                sx={{
+                  color: "#1F2937",
+                  fontSize: { xs: "1rem", md: "1.15rem" },
+                }}
+              >
+                Datos de la visita
+              </Typography>
+            </Box>
 
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: "10px" }}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+                gap: "14px",
+              }}
+            >
               {formMode === "new" && (
                 <Box sx={{ gridColumn: { xs: "span 1", md: "span 2" } }}>
                   <InputTextPrefab
@@ -365,7 +451,7 @@ export const RegistroVisita = () => {
                     titulo="Codigo unico del vecino"
                     expresion={formCheckAlfaNum}
                     defaultValue={codigoUnicoVecino}
-                    onInputChange={onVisitInputChange}
+                    onInputChange={onInputChange}
                     onAddErrors={onAddErrors}
                     onDelErrors={onDelErrors}
                     maxLength={50}
@@ -379,7 +465,7 @@ export const RegistroVisita = () => {
                 titulo="Nombre visitante"
                 expresion={formCheckAlfaCharacters}
                 defaultValue={nombreVisitante}
-                onInputChange={onVisitInputChange}
+                onInputChange={onInputChange}
                 onAddErrors={onAddErrors}
                 onDelErrors={onDelErrors}
                 maxLength={100}
@@ -391,22 +477,11 @@ export const RegistroVisita = () => {
                 titulo="Identificacion visitante"
                 expresion={formCheckAlfaNum}
                 defaultValue={identificacionVisitante}
-                onInputChange={onVisitInputChange}
+                onInputChange={onInputChange}
                 onAddErrors={onAddErrors}
                 onDelErrors={onDelErrors}
                 maxLength={20}
                 requerido
-              />
-              <InputTextPrefab
-                full
-                id="placaVehiculo"
-                titulo="Placa vehiculo"
-                expresion={formCheckAlfaNum}
-                defaultValue={placaVehiculo}
-                onInputChange={onVisitInputChange}
-                onAddErrors={onAddErrors}
-                onDelErrors={onDelErrors}                
-                maxLength={6}
               />
               <SelectPrefab
                 full
@@ -414,12 +489,25 @@ export const RegistroVisita = () => {
                 titulo="Tipo de vehiculo"
                 placeholder={"Seleccione un tipo de vehiculo"}
                 defaultValue={idVehiculos}
-                onInputChange={onVisitInputChange}
+                onInputChange={onInputChange}
                 onAddErrors={onAddErrors}
                 onDelErrors={onDelErrors}
                 options={vehicleOptions}
                 disabled={isLoadingVehicleOptions}
                 requerido
+              />
+              <InputTextPrefab
+                full
+                id="placaVehiculo"
+                titulo={placaRequerida ? "Placa vehiculo" : "Placa vehiculo (opcional)"}
+                expresion={formCheckAlfaNum}
+                defaultValue={placaVehiculo}
+                onInputChange={onInputChange}
+                onAddErrors={onAddErrors}
+                onDelErrors={onDelErrors}
+                maxLength={10}
+                disabled={isPeaton}
+                requerido={placaRequerida}
               />
               <Box sx={{ gridColumn: { xs: "span 1", md: "span 2" } }}>
                 <InputTextPrefab
@@ -428,7 +516,7 @@ export const RegistroVisita = () => {
                   titulo="Direccion visita"
                   expresion={formCheckAlfaCharactersDirec}
                   defaultValue={direccionVisita}
-                  onInputChange={onVisitInputChange}
+                  onInputChange={onInputChange}
                   onAddErrors={onAddErrors}
                   onDelErrors={onDelErrors}
                   maxLength={500}
@@ -436,32 +524,31 @@ export const RegistroVisita = () => {
                 />
               </Box>
             </Box>
-            <Box sx={styles.paperFilterContainer}>
-              <Box sx={stylesGenerales.alignCenterComponents}>
-                <ActionButton
-                  id="btnGuardar"
-                  text="Guardar"
-                  color="success"
-                  className="btn-preregistro-visit"
-                  onClick={handleGuardar}
-                  marginRight
-                  style={{ height: "50px" }}
-                  isLoading={
-                    formMode === "new"
-                      ? createRegistryMutation.isPending
-                      : updateRegistroVisitaMutation.isPending
-                  }
-                />
-                <ActionButton
-                  id="btnCancelar"
-                  text="Cancelar"
-                  color="secondary"
-                  className="btn-preregistro-visit btn-preregistro-visit-cancel"
-                  onClick={handleCancelar}
-                  marginRight
-                  style={{ height: "50px" }}
-                />
-              </Box>
+
+            <Box sx={{ ...stylesGenerales.alignCenterComponents, mt: 3 }}>
+              <ActionButton
+                id="btnGuardar"
+                text="Guardar"
+                color="success"
+                className="btn-preregistro-visit"
+                onClick={handleGuardar}
+                marginRight
+                style={{ height: "50px" }}
+                isLoading={
+                  formMode === "new"
+                    ? createRegistryMutation.isPending
+                    : updateRegistroVisitaMutation.isPending
+                }
+              />
+              <ActionButton
+                id="btnCancelar"
+                text="Cancelar"
+                color="secondary"
+                className="btn-preregistro-visit btn-preregistro-visit-cancel"
+                onClick={handleCancelar}
+                marginRight
+                style={{ height: "50px" }}
+              />
             </Box>
           </Box>
         )}

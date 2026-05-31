@@ -29,6 +29,14 @@ const postCreatePreRegistryVisit = async (visitData) => {
   return response.data;
 };
 
+const putCancelPreRegistryVisit = async (visitData) => {
+  const response = await axiosGateSistemaGarita.put(
+    `/visits/cancel-pre-registry-visit/`,
+    visitData
+  );
+  return response.data;
+};
+
 const postCreateRegistryVisit = async (visitData) => {
   const response = await axiosGateSistemaGarita.post(
     `/visits/create-registry-visit/`,
@@ -50,6 +58,7 @@ export {
   getAllVisitsByNeighbor,
   getPreRegistryVisitByQR,
   postCreatePreRegistryVisit,
+  putCancelPreRegistryVisit,
   postCreateRegistryVisit,
   putUpdateRegistryVisit,
 };

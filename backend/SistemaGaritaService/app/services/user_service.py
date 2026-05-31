@@ -9,6 +9,7 @@ from app.models.tipoMiembro import TipoMiembro
 from app.models.user import User
 from app.models.vecino import Vecino
 from app.services.auth_service import generate_unique_neighbor_code
+from app.services.visits_service import now_local
 
 VALID_MEMBER_TYPES = {1, 2, 3}
 
@@ -181,7 +182,7 @@ def create_user_protected(
     if not password or not password.strip():
         raise ValueError("La contraseña es requerida")
 
-    now = datetime.now()
+    now = now_local()
     hashed_password = bcrypt_sha256.hash(password)
 
     user = User(
@@ -242,7 +243,7 @@ def update_user_protected(
     user.idRol = id_rol
     user.idTipoMiembro = id_tipo_miembro
     user.idEstado = id_estado
-    user.fechaModificacion = datetime.now()
+    user.fechaModificacion = now_local()
 
     if password is not None and password.strip():
         user.contrasena = bcrypt_sha256.hash(password)

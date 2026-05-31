@@ -30,6 +30,14 @@
     font-weight: 700 !important;
 }
 
+.smart-panel-community span{
+    display: block;
+    color: #38bb6c;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
 .smart-panel-left-logo img{    
     width: 100%;
 }
@@ -38,11 +46,6 @@
     display: flex;
     align-items: center;    
     width: 6.5%;
-}
-
-.smart-panel-left-options{
-    display: flex;
-    align-items: center;    
 }
 
 .smart-panel-right{
@@ -59,10 +62,6 @@
     width: auto;
 }
 
-.smart-panel-right-icon{
-    font-size: 42px !important;
-}
-
 .smart-panel-user-card{
     display: flex;
     flex-direction: column;
@@ -72,6 +71,7 @@
 }
 
 .smart-panel-right-name{
+    display: block;
     font-weight: 800 !important;
     color: #0f2b1d;
     letter-spacing: 0.2px;
@@ -122,14 +122,6 @@
 .smart-panel-right-exit-icon{
     color: white;
     font-size: 24px !important;    
-}
-
-.creditoHeader{
-    background-color: #1F3D2B;
-}
-
-.creditoSubHeader{
-    background-color: rgb(202, 214, 219);    
 }
 
 @media (max-width: 1024px) {

@@ -1,5 +1,9 @@
 FROM python:3.13-slim
 
+# El venv vive fuera de /app para que el bind-mount del docker-compose no lo oculte
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
+    PATH="/opt/venv/bin:$PATH"
+
 WORKDIR /app
 COPY . .
 RUN pip install uv && uv sync --frozen

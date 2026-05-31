@@ -106,11 +106,17 @@ export const DashboardLayout = () => {
       <Box className="smart-panel">
         <Box className="smart-panel-left">
           <Box className="smart-panel-left-logo">
-            <Box component="img" src="/assets/logoComunidad.png"></Box>
+            <Box
+              component="img"
+              src="/assets/logoComunidad.png"
+              alt={`Logo ${communityName}`}
+            ></Box>
           </Box>
-          <Box sx={{ marginRight: "4%" }}>
-            <label style={{ marginBottom: "-10%" }}>{communityTypeName}</label>
-            <label>{communityName}</label>
+          <Box className="smart-panel-community" sx={{ marginRight: "4%" }}>
+            <span className="smart-panel-community-type">
+              {communityTypeName}
+            </span>
+            <span className="smart-panel-community-name">{communityName}</span>
           </Box>
           {menuOptions.map((option) => (
             <TextLinkPrefab
@@ -122,24 +128,29 @@ export const DashboardLayout = () => {
         </Box>
         <Box className="smart-panel-right">
           <Box className="smart-panel-user-card">
-            <label className="smart-panel-right-name">
+            <span className="smart-panel-right-name">
               {(user?.nombreUsuario || "").toUpperCase()}
-            </label>
-            <label className="smart-panel-user-row">
+            </span>
+            <div className="smart-panel-user-row">
               <span className="smart-panel-user-key">Id. Usuario:</span>
               <span className="smart-panel-user-value">{user?.name || "-"}</span>
-            </label>
+            </div>
             {isNeighbor && (
-              <label className="smart-panel-user-row">
+              <div className="smart-panel-user-row">
                 <span className="smart-panel-user-key">Codigo unico:</span>
                 <span className="smart-panel-user-value smart-panel-user-code">
                   {neighborUniqueCode}
                 </span>
-              </label>
+              </div>
             )}
           </Box>
           <Box className="smart-panel-right-exit">
-            <IconButton onClick={onLogout}>
+            <IconButton
+              type="button"
+              onClick={onLogout}
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
+            >
               <ExitToAppIcon className="smart-panel-right-exit-icon" />
             </IconButton>
           </Box>

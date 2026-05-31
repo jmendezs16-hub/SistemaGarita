@@ -5,7 +5,6 @@ import {
   Typography,
 } from "@mui/material";
 import { useMemo, useState } from "react";
-import { useStylesTableSX } from "../../main/stylesTableSX";
 import { ActionButton } from "../../main/components/ActionButton";
 import { InputTextPrefab } from "../../main/components/InputTextPrefab";
 import { InputPasswordPrefab } from "../../main/components/InputPasswordPrefab";
@@ -17,6 +16,9 @@ import { useRolesOptionsQuery } from "../../hooks/useRolesOptionsQuery";
 import { useTiposMiembroOptionsQuery } from "../../hooks/useTiposMiembroOptionsQuery";
 import { useEstadosUsuarioOptionsQuery } from "../../hooks/useEstadosUsuarioOptionsQuery";
 import { getUserById } from "../../api/userApi";
+import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
+import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 
 const INITIAL_FORM = {
   idUsuario: "",
@@ -34,7 +36,6 @@ const INITIAL_FORM = {
 };
 
 export const CrearUsuario = () => {
-  const styles = useStylesTableSX();
   const createUserMutation = useCreateUser();
   const updateUserMutation = useUpdateUser();
   const { data: rolesData = [] } = useRolesOptionsQuery();
@@ -52,6 +53,33 @@ export const CrearUsuario = () => {
     message: "0",
   });
   const isLoading = createUserMutation.isPending || updateUserMutation.isPending;
+
+  // Estilos locales (tarjeta, consistente con los demas modulos).
+  const pageWrap = {
+    display: "flex",
+    justifyContent: "center",
+    px: { xs: 1.5, md: 3 },
+    py: { xs: 2, md: 3 },
+  };
+  const mainCard = {
+    width: "100%",
+    maxWidth: "1040px",
+    bgcolor: "#FFFFFF",
+    borderRadius: "18px",
+    p: { xs: 2.5, md: 4 },
+    boxShadow: "0 10px 30px rgba(16,43,29,0.10)",
+    border: "1px solid rgba(56,187,108,0.18)",
+  };
+  const iconBadge = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: 56,
+    height: 56,
+    borderRadius: "50%",
+    bgcolor: "rgba(56,187,108,0.12)",
+    color: "#1F7A5B",
+  };
 
   const rolOptions = useMemo(
     () =>
@@ -117,21 +145,6 @@ export const CrearUsuario = () => {
         return copy;
       });
     }
-  };
-
-  const addFormError = (fieldName, errorMessage) => {
-    setFormErrors((prev) => ({
-      ...prev,
-      [fieldName]: errorMessage,
-    }));
-  };
-
-  const deleteFormError = (fieldName) => {
-    setFormErrors((prev) => {
-      const copy = { ...prev };
-      delete copy[fieldName];
-      return copy;
-    });
   };
 
   const getNeighborValidationErrors = () => {
@@ -337,35 +350,51 @@ export const CrearUsuario = () => {
   };
 
   return (
-    <Box>
-      <Paper sx={styles.paperFilterContainer}>
-        <Typography
-          variant="h4"
-          gutterBottom
-          fontWeight={700}
-          color="#1F2937"
+    <Box sx={pageWrap}>
+      <Paper elevation={3} sx={mainCard}>
+        <Box
           sx={{
-            textAlign: "center",
-            letterSpacing: "0.4px",
-            fontSize: { md: "2rem", sm: "1.7rem", xs: "1.45rem" },
-            marginBottom: "20px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 1,
+            mb: 3,
           }}
         >
-          Gestion de Usuarios
-        </Typography>
+          <Box sx={iconBadge}>
+            <ManageAccountsOutlinedIcon sx={{ fontSize: 32 }} />
+          </Box>
+          <Typography
+            variant="h4"
+            fontWeight={800}
+            sx={{
+              color: "#1F3D2B",
+              textAlign: "center",
+              letterSpacing: "0.4px",
+              fontSize: { xs: "1.5rem", sm: "1.7rem", md: "2rem" },
+            }}
+          >
+            Gestión de Usuarios
+          </Typography>
+          <Box
+            sx={{ width: 64, height: 4, borderRadius: 2, bgcolor: "#38bb6c" }}
+          />
+        </Box>
 
-        <Box sx={{ display: "flex", justifyContent: "center", gap: "12px", marginBottom: "18px" }}>
+        <Box sx={{ display: "flex", justifyContent: "center", gap: "12px", marginBottom: "18px", flexWrap: "wrap" }}>
           <ActionButton
+            icon={PersonAddAlt1OutlinedIcon}
             text="Crear usuario"
-            color="success"
+            color={mode === "create" ? "success" : "secondary"}
             onClick={() => handleSelectMode("create")}
             className="btn-preregistro-visit"
             style={{ height: "50px" }}
             marginRight
           />
           <ActionButton
+            icon={EditOutlinedIcon}
             text="Modificar usuario"
-            color="info"
+            color={mode === "modify" ? "info" : "secondary"}
             onClick={() => handleSelectMode("modify")}
             className="btn-preregistro-visit"
             style={{ height: "50px" }}
@@ -418,11 +447,10 @@ export const CrearUsuario = () => {
                 titulo="Nombre completo"
                 placeholder="Ingrese nombre del usuario"
                 defaultValue={formData.nombre}
+                errorText={formErrors.nombre}
                 onInputChange={handleInputChange}
-                onAddErrors={(fieldName) =>
-                  addFormError(fieldName, formErrors[fieldName])
-                }
-                onDelErrors={deleteFormError}
+                onAddErrors={() => {}}
+                onDelErrors={() => {}}
               />
             </Grid>
 
@@ -434,11 +462,10 @@ export const CrearUsuario = () => {
                 placeholder="usuario@ejemplo.com"
                 type="email"
                 defaultValue={formData.correo}
+                errorText={formErrors.correo}
                 onInputChange={handleInputChange}
-                onAddErrors={(fieldName) =>
-                  addFormError(fieldName, formErrors[fieldName])
-                }
-                onDelErrors={deleteFormError}
+                onAddErrors={() => {}}
+                onDelErrors={() => {}}
               />
             </Grid>
 
@@ -450,11 +477,10 @@ export const CrearUsuario = () => {
                   titulo="Contraseña"
                   placeholder="Mínimo 6 caracteres"
                   defaultValue={formData.password}
+                  errorText={formErrors.password}
                   onInputChange={handleInputChange}
-                  onAddErrors={(fieldName) =>
-                    addFormError(fieldName, formErrors[fieldName])
-                  }
-                  onDelErrors={deleteFormError}
+                  onAddErrors={() => {}}
+                  onDelErrors={() => {}}
                 />
               </Grid>
             )}
@@ -467,11 +493,10 @@ export const CrearUsuario = () => {
                 titulo="Rol"
                 placeholder="Seleccione un rol"
                 defaultValue={formData.idRol}
+                errorText={formErrors.idRol}
                 onInputChange={handleInputChange}
-                onAddErrors={(fieldName) =>
-                  addFormError(fieldName, formErrors[fieldName])
-                }
-                onDelErrors={deleteFormError}
+                onAddErrors={() => {}}
+                onDelErrors={() => {}}
                 options={rolOptions}
               />
             </Grid>
@@ -484,11 +509,10 @@ export const CrearUsuario = () => {
                   titulo="Tipo de miembro"
                   placeholder="Seleccione un tipo"
                   defaultValue={formData.idTipoMiembro}
+                  errorText={formErrors.idTipoMiembro}
                   onInputChange={handleInputChange}
-                  onAddErrors={(fieldName) =>
-                    addFormError(fieldName, formErrors[fieldName])
-                  }
-                  onDelErrors={deleteFormError}
+                  onAddErrors={() => {}}
+                  onDelErrors={() => {}}
                   options={tipoMiembroOptions}
                 />
               </Grid>
@@ -503,10 +527,8 @@ export const CrearUsuario = () => {
                   placeholder="Seleccione estado"
                   defaultValue={formData.idEstado}
                   onInputChange={handleInputChange}
-                  onAddErrors={(fieldName) =>
-                    addFormError(fieldName, formErrors[fieldName])
-                  }
-                  onDelErrors={deleteFormError}
+                  onAddErrors={() => {}}
+                  onDelErrors={() => {}}
                   options={estadoOptions}
                 />
               </Grid>
@@ -522,11 +544,10 @@ export const CrearUsuario = () => {
                     titulo="Teléfono"
                     placeholder="Número de contacto"
                     defaultValue={formData.telefono}
+                    errorText={formErrors.telefono}
                     onInputChange={handleInputChange}
-                    onAddErrors={(fieldName) =>
-                      addFormError(fieldName, formErrors[fieldName])
-                    }
-                    onDelErrors={deleteFormError}
+                    onAddErrors={() => {}}
+                    onDelErrors={() => {}}
                   />
                 </Grid>
                 <Grid item xs={12} md={8}>
@@ -536,11 +557,10 @@ export const CrearUsuario = () => {
                     titulo="Dirección"
                     placeholder="Dirección de residencia"
                     defaultValue={formData.direccion}
+                    errorText={formErrors.direccion}
                     onInputChange={handleInputChange}
-                    onAddErrors={(fieldName) =>
-                      addFormError(fieldName, formErrors[fieldName])
-                    }
-                    onDelErrors={deleteFormError}
+                    onAddErrors={() => {}}
+                    onDelErrors={() => {}}
                   />
                 </Grid>
 
@@ -552,11 +572,10 @@ export const CrearUsuario = () => {
                     placeholder="Ej: 123"
                     type="number"
                     defaultValue={formData.noCasa}
+                    errorText={formErrors.noCasa}
                     onInputChange={handleInputChange}
-                    onAddErrors={(fieldName) =>
-                      addFormError(fieldName, formErrors[fieldName])
-                    }
-                    onDelErrors={deleteFormError}
+                    onAddErrors={() => {}}
+                    onDelErrors={() => {}}
                   />
                 </Grid>
               </>
@@ -620,7 +639,7 @@ export const CrearUsuario = () => {
       <SnackBarMessage
         open={openMessage}
         message={message.message}
-        type={message.tipo}
+        tipo={message.tipo}
         handleClose={() => setOpenMessage(false)}
       />
     </Box>

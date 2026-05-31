@@ -27,8 +27,11 @@ export const InputTextPrefab = ({
   disabled = false,
   full,
   requerido,
+  errorText = "",
 }) => {
   const [error, setError] = useState("");
+  // Permite mostrar un error externo (validación del formulario padre).
+  const displayError = errorText || error;
 
   const styles = useStylesSXGenerales();
 
@@ -97,7 +100,7 @@ export const InputTextPrefab = ({
         locale="es"
         InputProps={{ sx: { ...styles.components.inputs.styleInput } }}
         sx={{
-          ...(error
+          ...(displayError
             ? styles.components.inputs.styleError
             : styles.components.inputs.styleInput),
           width: "100%",
@@ -113,8 +116,8 @@ export const InputTextPrefab = ({
         autoComplete="off"
         placeholder={placeholder}
       />
-      {error && (
-        <FormHelperText className="input-helperText"> {error} </FormHelperText>
+      {displayError && (
+        <FormHelperText className="input-helperText"> {displayError} </FormHelperText>
       )}
     </FormControl>
   );
@@ -137,4 +140,5 @@ InputTextPrefab.propTypes = {
   disabled: PropTypes.bool,
   full: PropTypes.bool,
   requerido: PropTypes.bool,
+  errorText: PropTypes.string,
 };

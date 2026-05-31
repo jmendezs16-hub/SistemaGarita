@@ -49,55 +49,31 @@ SistemaGaritaService/
 │   │   └── ...más servicios         # Otros servicios
 │   └── utils/                       # Funciones auxiliares
 ├── scripts/
-│   └── bulk_create_users.py         # Carga masiva de usuarios
-├── baseline_schema.sql              # Schema inicial de BD
-├── pyproject.toml                   # Dependencias
-├── Dockerfile                       # Configuración Docker
-├── .env                             # Variables de entorno (NO commit)
+│   ├── bulk_create_users.py         # Carga masiva de usuarios
+│   └── bulk_create_visits.py        # Carga masiva de preregistros/registros
+├── pyproject.toml                   # Dependencias (gestionadas con uv)
+├── uv.lock                          # Lockfile (debe coincidir con pyproject.toml)
+├── DockerFile                       # Imagen Docker del backend
+├── .env.example                     # Plantilla de variables → copiar a .env
+├── .env                             # Variables reales (NO se versiona)
 └── README.md                        # Este archivo
+
+# Nota: baseline_schema.sql vive en backend/ (un nivel arriba), montado por docker-compose.
 ```
 
 ## 🚀 Quick Start
 
-### Opción 1: Docker (Recomendado)
+El backend **solo se ejecuta con Docker** (no hay modo local/híbrido). Desde la raíz del proyecto:
 
 ```bash
-# Desde la raíz del proyecto
+# 1. Copiar el .env (ver sección Configuración)
+cp .env.example .env          # en backend/SistemaGaritaService
+
+# 2. Levantar todo el stack
 docker compose up -d
 
-# Verifica que backend está listo
+# 3. Verificar que el backend está listo
 curl http://localhost:8000/docs
-```
-
-### Opción 2: Local (Windows)
-
-#### Prerrequisitos
-
-- Python 3.13+
-- PostgreSQL 15+ corriendo
-- UV instalado (`pip install uv`)
-
-#### Instalación
-
-```bash
-# Posicionarse en la carpeta del backend
-cd backend/SistemaGaritaService
-
-# Crear y activar ambiente virtual
-python -m venv .venv
-.venv\Scripts\activate
-
-# Instalar dependencias
-uv sync
-
-# Configurar .env (ver abajo)
-# Crear archivo .env con DATABASE_URL y JWT_SECRET_KEY
-
-# Ejecutar migraciones (si aplica)
-# python scripts/init_db.py
-
-# Levanta el servidor
-uvicorn app.main:app --reload
 ```
 
 El backend estará en:
@@ -105,24 +81,32 @@ El backend estará en:
 - **Docs**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
 
+> El código se monta como volumen: para aplicar cambios en `.py` basta
+> `docker compose restart backend` (no requiere reconstruir la imagen).
+
 ## ⚙️ Configuración
 
 ### Variables de Entorno (`.env`)
 
+Copia `.env.example` a `.env` antes de levantar el servicio. El código
+(`app/db/database.py`) arma la URI de conexión a partir de estas variables
+**individuales** (no usa una sola `DATABASE_URL`):
+
 ```env
-# Base de datos PostgreSQL
-DATABASE_URL=postgresql://postgres:password@localhost:5432/SistemaGarita
+# Conexión a PostgreSQL
+DB_USER=postgres
+DB_PASSWORD=admin
+DB_HOST=db          # 'db' dentro de Docker; 'localhost' si corres el backend fuera de Docker
+DB_NAME=sistemaGarita
 
-# JWT - IMPORTANTE: Cambiar en producción
+# JWT - IMPORTANTE: cambiar en cualquier entorno real
 JWT_SECRET_KEY=tu-clave-secreta-muy-segura-min-32-caracteres
-JWT_ALGORITHM=HS256
-JWT_EXPIRE_MINUTES=30
-
-# Servidor
-HOST=0.0.0.0
-PORT=8000
-DEBUG=False
+JWT_EXPIRE_MINUTES=15
 ```
+
+> En Docker, el bloque `environment:` del `docker-compose.yml` sobreescribe las
+> variables `DB_*`. Aun así el archivo `.env` debe **existir** o `docker compose up`
+> falla por el `env_file`.
 
 ### Roles Disponibles
 
@@ -147,60 +131,24 @@ DEBUG=False
 - `GET /visits/search-all-visits-by-neighbor` - Visitas de un vecino
 - `POST /logs/create-log` - Registrar nueva visita
 
-### Empresas (`/empresas`)
-- `GET /empresas/search` - Buscar empresas
-- `POST /empresas/create` - Crear empresa
-- `PUT /empresas/update` - Actualizar empresa
-
 ### Usuarios (`/users`)
 - `GET /users/search-user-by-id` - Buscar usuario por ID
 - `GET /users/search-user` - Buscar usuario por correo
 
 **Ver documentación completa en `/docs` cuando el servicio esté corriendo.**
 
-## 👥 Carga Masiva de Usuarios
+## 👥 Datos de prueba (carga automática)
 
-### Preparar archivo JSON
+No hay que hacer nada a mano. Al levantar el stack, los servicios **`seed`** y
+**`seed-demo`** del `docker-compose.yml` crean automáticamente usuarios, visitas y
+un historial demo (idempotente, no duplica). Los scripts viven en `scripts/` y los
+datos base en `backend/` (`users.json`, `preregistros.json`, `registros_normales.json`);
+el historial demo está en `backend/demo_seed.sql`.
 
-Crea `../users.json` (en `backend/users.json`):
-
-```json
-[
-  {
-    "password": "123456",
-    "nombre": "Juan Perez",
-    "direccion": "Calle 1 #123",
-    "correo": "juan@example.com",
-    "telefono": "5551234567",
-    "noCasa": 12,
-    "idRol": 4,
-    "idTipoMiembro": 3
-  },
-  {
-    "password": "654321",
-    "nombre": "Maria Lopez",
-    "direccion": "Calle 2 #456",
-    "correo": "maria@example.com",
-    "telefono": "5559876543",
-    "noCasa": 25,
-    "idRol": 3,
-    "idTipoMiembro": 2
-  }
-]
-```
-
-### Ejecutar script
-
-**Windows (desde backend/SistemaGaritaService):**
+Para reiniciar con datos limpios:
 
 ```bash
-.venv\Scripts\python.exe scripts/bulk_create_users.py --input ../users.json --endpoint http://localhost:8000/auth/create-user
-```
-
-**Linux/macOS:**
-
-```bash
-python scripts/bulk_create_users.py --input ../users.json --endpoint http://localhost:8000/auth/create-user
+docker compose down -v && docker compose up -d
 ```
 
 ## 🔍 Debugging
@@ -250,11 +198,11 @@ pytest --cov=app
 El `Dockerfile` está pre-configurado para construir la imagen:
 
 ```bash
-# Desde raíz del proyecto
-docker build -f backend/SistemaGaritaService/Dockerfile -t sisteagrita-backend .
+# Build directo (nota: el archivo se llama "DockerFile" con F mayúscula)
+docker build -f backend/SistemaGaritaService/DockerFile -t sistemagarita-backend backend/SistemaGaritaService
 
-# O usa docker-compose (más simple)
-docker compose up -d
+# O usa docker-compose (más simple y recomendado)
+docker compose up -d --build backend
 ```
 
 ## 📚 Referencias

@@ -12,6 +12,7 @@ from app.security.auth_dependencies import require_valid_token
 from app.services.auth_service import registry_event_application
 from app.services.visits_service import (
     create_pre_registry_visit,
+    cancel_pre_registry_visit,
     create_registry_visit,
     update_registry_visit,
     get_visits_history_by_neighbor,
@@ -28,6 +29,10 @@ router = APIRouter(
 class PreRegistryVisitRequest(BaseModel):
     usercode: str
     idDatosVisita: int
+
+class CancelPreRegistryVisitRequest(BaseModel):
+    usercode: str
+    idRegistroVisita: int
 
 class RegistryVisitRequest(BaseModel):
     usercode: str
@@ -130,6 +135,49 @@ def post_pre_registry_visit(data: PreRegistryVisitRequest, session: Session = De
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error interno al crear el pre-registro de visita: {str(e)}",
+        )
+
+@router.put("/cancel-pre-registry-visit")
+def put_cancel_pre_registry_visit(data: CancelPreRegistryVisitRequest, session: Session = Depends(database.get_db)):
+    try:
+        response = cancel_pre_registry_visit(session, data.usercode, data.idRegistroVisita)
+        session.commit()
+        registry_event_application(session, data.usercode, 1, "Pre-registro de visita cancelado")
+        return response
+    except ValueError as e:
+        session.rollback()
+        registry_event_application(session, data.usercode, 3, f"Error de validacion al cancelar pre-registro: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        )
+    except LookupError as e:
+        session.rollback()
+        registry_event_application(session, data.usercode, 3, f"Registro no encontrado al cancelar pre-registro: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(e),
+        )
+    except PermissionError as e:
+        session.rollback()
+        registry_event_application(session, data.usercode, 3, f"Permiso denegado al cancelar pre-registro: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(e),
+        )
+    except SQLAlchemyError as e:
+        session.rollback()
+        registry_event_application(session, data.usercode, 3, f"Error de base de datos al cancelar pre-registro: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error de base de datos al cancelar el pre-registro de visita",
+        )
+    except Exception as e:
+        session.rollback()
+        registry_event_application(session, data.usercode, 3, f"Error interno al cancelar pre-registro: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error interno al cancelar el pre-registro de visita: {str(e)}",
         )
 
 @router.get("/search-pre-registry-visit-by-qr")

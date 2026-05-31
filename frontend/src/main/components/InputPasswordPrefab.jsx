@@ -34,9 +34,11 @@ export const InputPasswordPrefab = ({
   disabled = false,
   full,
   requerido,
+  errorText = "",
 }) => {
   const [error, setError] = useState("");
   const [showPassword, setshowPassword] = useState(false);
+  const displayError = errorText || error;
 
   const styles = useStylesSXGenerales();
 
@@ -106,7 +108,7 @@ export const InputPasswordPrefab = ({
       <TextField
         locale="es"
         sx={{
-          ...(error
+          ...(displayError
             ? styles.components.inputs.styleError
             : styles.components.inputs.styleInput),
           width: "100%",
@@ -125,11 +127,12 @@ export const InputPasswordPrefab = ({
           endAdornment: (
             <InputAdornment position="end">
               <IconButton
-                onMouseDown={() => setshowPassword(true)}
-                onMouseUp={() => setshowPassword(false)}
-                onMouseLeave={() => setshowPassword(false)}
+                type="button"
+                onClick={() => setshowPassword((prev) => !prev)}
                 edge="end"
-                aria-label="toogle password visibility"
+                aria-label={
+                  showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                }
               >
                 {showPassword ? (
                   <Visibility style={{ fontSize: 24 }} />
@@ -141,8 +144,8 @@ export const InputPasswordPrefab = ({
           ),
         }}
       />
-      {error && (
-        <FormHelperText className="input-helperText">{error}</FormHelperText>
+      {displayError && (
+        <FormHelperText className="input-helperText">{displayError}</FormHelperText>
       )}
     </FormControl>
   );
@@ -165,4 +168,5 @@ InputPasswordPrefab.propTypes = {
   disabled: PropTypes.bool,
   full: PropTypes.bool,
   requerido: PropTypes.bool,
+  errorText: PropTypes.string,
 };

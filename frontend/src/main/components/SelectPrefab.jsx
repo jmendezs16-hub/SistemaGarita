@@ -19,8 +19,10 @@ export const SelectPrefab = ({
   requerido,
   options = [],
   placeholder = "Seleccionar...",
+  errorText = "",
 }) => {
   const [error, setError] = useState("");
+  const displayError = errorText || error;
 
   const styles = useStylesSXGenerales();
 
@@ -77,7 +79,7 @@ export const SelectPrefab = ({
 
       <Select
         sx={{
-          ...(error
+          ...(displayError
             ? styles.components.inputs.styleError
             : styles.components.inputs.styleInput),
           width: "100%",
@@ -114,8 +116,8 @@ export const SelectPrefab = ({
         ))}
       </Select>
 
-      {error && (
-        <FormHelperText className="input-helperText"> {error} </FormHelperText>
+      {displayError && (
+        <FormHelperText className="input-helperText"> {displayError} </FormHelperText>
       )}
     </FormControl>
   );
@@ -137,4 +139,5 @@ SelectPrefab.propTypes = {
   requerido: PropTypes.bool,
   options: PropTypes.arrayOf(PropTypes.any),
   placeholder: PropTypes.string,
+  errorText: PropTypes.string,
 };

@@ -42,7 +42,7 @@ export const ActionButton = ({
       type={type}
       className={buttonClasses}
       onClick={onClick}
-      disabled={disabled}
+      disabled={disabled || isLoading}
       {...props}
     >
       {isLoading ? (

@@ -9,10 +9,11 @@ wheels/
 # Virtual environments
 .venv
 
-# Environment variables
 .env
 .env.local
 .env.development
 .env.test
 .env.production
+# El ejemplo SÍ se versiona para que un clon sepa qué variables definir
+!.env.example
 

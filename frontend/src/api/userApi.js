@@ -8,7 +8,6 @@ const getUserById = async (idUsuario) => {
 };
 
 const postCreateUser = async (userData) => {
-  console.log("create ", userData);
   const response = await axiosGateSistemaGarita.post(
     `/users/create-user/`,
     userData
@@ -17,7 +16,6 @@ const postCreateUser = async (userData) => {
 };
 
 const putUpdateUser = async (userData) => {
-  console.log("update ", userData);
   const response = await axiosGateSistemaGarita.put(
     `/users/update-user/`,
     userData

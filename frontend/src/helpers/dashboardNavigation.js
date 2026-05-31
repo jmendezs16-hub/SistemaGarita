@@ -1,3 +1,6 @@
+// Todos los módulos pueden ver el dashboard (cada gráfica se filtra internamente por módulo).
+const ALL_MODULES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
 export const DASHBOARD_MENU_OPTIONS = [
   {
     roles: [1],
@@ -19,6 +22,11 @@ export const DASHBOARD_MENU_OPTIONS = [
     title: "Gestion de usuarios",
     path: "/sistemaGarita/gestionUsuarios",
   },
+  {
+    roles: ALL_MODULES,
+    title: "Dashboard",
+    path: "/sistemaGarita/dashboard",
+  },
 ];
 
 export const MODULE_ROUTE_ROLES = {
@@ -26,6 +34,7 @@ export const MODULE_ROUTE_ROLES = {
   "/sistemaGarita/preregistroVisita": [2],
   "/sistemaGarita/historialVisitas": [4],
   "/sistemaGarita/gestionUsuarios": [8, 9],
+  "/sistemaGarita/dashboard": ALL_MODULES,
 };
 
 const toRoleSet = (roles = []) => {
@@ -41,7 +50,18 @@ export const getAvailableDashboardOptions = (roles = []) => {
   );
 };
 
+// Perfil administrador = tiene módulos de gestión (8 Gestión vecinos / 9 Gestión seguridad).
+const ADMIN_MODULES = [8, 9];
+export const isAdministrator = (roles = []) => {
+  const roleSet = toRoleSet(roles);
+  return ADMIN_MODULES.some((m) => roleSet.has(m));
+};
+
 export const getFirstDashboardPath = (roles = []) => {
+  // Un administrador aterriza directo en el Dashboard.
+  if (isAdministrator(roles)) {
+    return "/sistemaGarita/dashboard";
+  }
   const [firstOption] = getAvailableDashboardOptions(roles);
   return firstOption?.path || "/sistemaGarita";
 };

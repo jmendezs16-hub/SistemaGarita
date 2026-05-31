@@ -16,6 +16,20 @@ from app.models.vehiculo import Vehiculo
 from app.models.vecino import Vecino
 
 
+# Guatemala usa UTC-6 todo el año (no hay horario de verano), por eso un offset fijo.
+GUATEMALA_TZ = timezone(timedelta(hours=-6))
+
+
+def now_local() -> datetime:
+    """Hora local de Guatemala como datetime naive (las columnas son TIMESTAMP sin tz)."""
+    return datetime.now(GUATEMALA_TZ).replace(tzinfo=None)
+
+
+def today_local() -> date:
+    """Fecha local de Guatemala."""
+    return datetime.now(GUATEMALA_TZ).date()
+
+
 def _generate_email_html(destinatario: str, asunto: str, mensaje: str, vecino_nombre: str, visitante_nombre: str) -> str:
     """Genera un archivo HTML con los datos del correo y lo guarda en la carpeta backend (sobrescribe anterior)"""
     
@@ -132,7 +146,7 @@ def _generate_email_html(destinatario: str, asunto: str, mensaje: str, vecino_no
         vecino_nombre=vecino_nombre,
         visitante_nombre=visitante_nombre,
         destinatario=destinatario,
-        fecha=datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M:%S UTC')
+        fecha=now_local().strftime('%d/%m/%Y %H:%M:%S')
     )
     
     # Guardar el HTML con nombre fijo en la carpeta templates (sobrescribe el anterior)
@@ -185,7 +199,7 @@ def verify_data_visit_id(db: Session, id_datos_visita: int) -> int:
             idVehiculos=None,
             direccionVisita="",
             idEstadoVisitante=1,
-            fechaCreacion=datetime.now(timezone.utc),
+            fechaCreacion=now_local(),
         )
         db.add(placeholder_data)
         db.flush()
@@ -226,7 +240,7 @@ def create_pre_registry_visit(db: Session, usercode: str, id_datos_visita: int) 
         idDatosVisita=resolved_data_visit_id,
         idUsuarioRegistro=user.idCodigo,
         idEstadoVisita=1,
-        fechaCreacion=datetime.now(timezone.utc),
+        fechaCreacion=now_local(),
         fechaVisita=None,
         fechaFinVisita=None,
     )
@@ -252,6 +266,43 @@ def create_pre_registry_visit(db: Session, usercode: str, id_datos_visita: int) 
         "idRegistroVisita": registro.idRegistroVisita,
         "dataQr": qr_data,
         "qrImageUrl": qr_image_url,
+    }
+
+
+def cancel_pre_registry_visit(db: Session, usercode: str, id_registro_visita: int) -> dict:
+    try:
+        usercode_int = int(usercode)
+    except ValueError as exc:
+        raise ValueError("usercode debe ser numerico") from exc
+
+    vecino = db.query(Vecino).filter(Vecino.idCodigo == usercode_int).first()
+    if not vecino:
+        raise LookupError("No existe un vecino asociado al codigo de usuario")
+
+    registro = (
+        db.query(RegistroVisitas)
+        .filter(RegistroVisitas.idRegistroVisita == id_registro_visita)
+        .first()
+    )
+    if not registro:
+        raise LookupError("Pre-registro no encontrado")
+
+    if registro.idVecino != vecino.idVecino:
+        raise PermissionError("El pre-registro no pertenece a este vecino")
+
+    # Solo se puede cancelar mientras esta Pendiente (1) y la visita aun no llega.
+    if registro.idEstadoVisita != 1 or registro.fechaVisita is not None:
+        raise ValueError("Solo se puede cancelar un pre-registro pendiente sin llegada")
+
+    # Lo cerramos (Finalizada): el QR queda invalido porque el lookup exige estado Pendiente.
+    registro.idEstadoVisita = 3
+    registro.fechaFinVisita = now_local()
+    db.add(registro)
+    db.flush()
+
+    return {
+        "detail": "Pre-registro cancelado. El codigo QR ya no es valido.",
+        "idRegistroVisita": registro.idRegistroVisita,
     }
 
 
@@ -300,7 +351,7 @@ def create_registry_visit(
         idVehiculos=id_vehiculos,
         direccionVisita=direccion_visita,
         idEstadoVisitante=id_estado_visitante,
-        fechaCreacion=datetime.now(timezone.utc),
+        fechaCreacion=now_local(),
     )
     db.add(datos_para_registro)
     db.flush()
@@ -310,8 +361,8 @@ def create_registry_visit(
         idDatosVisita=datos_para_registro.idDatosVisita,
         idUsuarioRegistro=user.idCodigo,
         idEstadoVisita=2,
-        fechaCreacion=datetime.now(timezone.utc),
-        fechaVisita=datetime.now(timezone.utc),
+        fechaCreacion=now_local(),
+        fechaVisita=now_local(),
         fechaFinVisita=None,
     )
     db.add(nuevo_registro)
@@ -399,8 +450,12 @@ def update_registry_visit(
     if registro.idUsuarioRegistro is None:
         registro.idUsuarioRegistro = user.idCodigo
     registro.idEstadoVisita = id_estado_visita if id_estado_visita is not None else registro.idEstadoVisita
-    registro.fechaVisita = fecha_visita if fecha_visita is not None else (registro.fechaVisita or datetime.now(timezone.utc))
-    registro.fechaFinVisita = fecha_fin_visita if fecha_fin_visita is not None else registro.fechaFinVisita
+    registro.fechaVisita = fecha_visita if fecha_visita is not None else (registro.fechaVisita or now_local())
+    if fecha_fin_visita is not None:
+        registro.fechaFinVisita = fecha_fin_visita
+    elif id_estado_visita == 3 and registro.fechaFinVisita is None:
+        # Dar salida: si el front no manda la hora, la fijamos en local.
+        registro.fechaFinVisita = now_local()
 
     db.add(datos_visita)
     db.add(registro)
@@ -427,7 +482,7 @@ def get_visits_history_by_neighbor(db: Session, id_vecino: int) -> list[dict]:
     if not vecino:
         raise LookupError("Vecino no encontrado")
 
-    today = date.today()
+    today = today_local()
     first_day_current_month = today.replace(day=1)
     prev_month = first_day_current_month.month - 1 or 12
     prev_year = first_day_current_month.year if first_day_current_month.month > 1 else first_day_current_month.year - 1
@@ -437,7 +492,7 @@ def get_visits_history_by_neighbor(db: Session, id_vecino: int) -> list[dict]:
         db.query(RegistroVisitas, DatosVisita)
         .join(DatosVisita, RegistroVisitas.idDatosVisita == DatosVisita.idDatosVisita)
         .filter(
-            RegistroVisitas.idVecino == id_vecino,
+            RegistroVisitas.idVecino == vecino.idVecino,
             RegistroVisitas.fechaVisita >= first_day_previous_month,
             DatosVisita.idEstadoVisitante == 1,
         )
@@ -460,37 +515,40 @@ def get_active_visit_by_neighbor(db: Session, id_vecino: int) -> dict:
     if not vecino:
         raise LookupError("Vecino no encontrado")
 
-    today = date.today()
+    today = today_local()
     yesterday = today - timedelta(days=1)
 
-    registro_activo = (
+    # Tomamos el registro MAS RECIENTE del vecino (creado ayer/hoy), sin importar su estado.
+    ultimo_registro = (
         db.query(RegistroVisitas, DatosVisita)
         .join(DatosVisita, RegistroVisitas.idDatosVisita == DatosVisita.idDatosVisita)
         .filter(
             RegistroVisitas.idVecino == vecino.idVecino,
-            RegistroVisitas.idEstadoVisita.in_([1, 2]),
-            RegistroVisitas.fechaFinVisita.is_(None),
             func.date(RegistroVisitas.fechaCreacion).in_([yesterday, today]),
         )
         .order_by(RegistroVisitas.idRegistroVisita.desc())
         .first()
     )
 
-    resp_exist_registry = registro_activo is not None
-
+    # Solo cuenta como visita "activa" (esperando o en curso) si su ultimo registro
+    # esta Pendiente (1) o En curso (2) y aun no ha dado salida. Si ya dio salida
+    # (Finalizada, 3) no se muestra banner aunque existan preregistros viejos sin llegar.
+    resp_exist_registry = False
     datos_visita_response = None
-    if registro_activo:
-        rv, dv = registro_activo
-        datos_visita_response = {
-            "idRegistroVisita": rv.idRegistroVisita,
-            "idDatosVisita": dv.idDatosVisita,
-            "idEstadoVisita": rv.idEstadoVisita,
-            "fechaCreacionRegistro": rv.fechaCreacion,
-            "nombreVisitante": dv.nombreVisitante,
-            "identificacionVisitante": dv.identificacionVisitante,
-            "placaVehiculo": dv.placaVehiculo,
-            "direccionVisita": dv.direccionVisita,
-        }
+    if ultimo_registro:
+        rv, dv = ultimo_registro
+        if rv.idEstadoVisita in (1, 2) and rv.fechaFinVisita is None:
+            resp_exist_registry = True
+            datos_visita_response = {
+                "idRegistroVisita": rv.idRegistroVisita,
+                "idDatosVisita": dv.idDatosVisita,
+                "idEstadoVisita": rv.idEstadoVisita,
+                "fechaCreacionRegistro": rv.fechaCreacion,
+                "nombreVisitante": dv.nombreVisitante,
+                "identificacionVisitante": dv.identificacionVisitante,
+                "placaVehiculo": dv.placaVehiculo,
+                "direccionVisita": dv.direccionVisita,
+            }
 
     return {
         "existRegistry": resp_exist_registry,

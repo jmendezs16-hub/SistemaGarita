@@ -84,9 +84,12 @@ export const Login = () => {
       });
     } catch (error) {
       if (error.response) {
-        setSubmitResponse(error.response.data.detail);
+        const detail = error.response.data?.detail;
+        setSubmitResponse(
+          typeof detail === "string" ? detail : "Credenciales o datos inválidos"
+        );
       } else {
-        alert("Error en el servidor " + error.message);
+        setSubmitResponse("No se pudo conectar con el servidor");
       }
     } finally {
       setIsLoading(false);
@@ -99,6 +102,7 @@ export const Login = () => {
         <Box
           component="img"
           src="/assets/bannerLogin.png"
+          alt={`Bienvenido a ${communityName}`}
           sx={stylesLogin.bannerLogin}
         ></Box>
       </Box>
@@ -108,6 +112,7 @@ export const Login = () => {
             className="login-sideRight-logo"
             component="img"
             src="/assets/webLogoMain.png"
+            alt="Logo"
           ></Box>
 
           <Box
@@ -121,7 +126,7 @@ export const Login = () => {
               }
             }}
           >
-            <p>Bienvenido a "{communityName}"</p>
+            <h1 className="login-title">Bienvenido a {communityName}</h1>
             <InputTextPrefab
               defaultValue={usuario}
               expresion={formCheckNumbers}
