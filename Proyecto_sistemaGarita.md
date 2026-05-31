@@ -9,9 +9,13 @@
 1. [Introducción](#introducción)
 2. [Problema a Resolver](#problema-a-resolver)
 3. [Objetivos](#objetivos)
-4. [Requerimientos](#requerimientos)
-5. [Reglas de Negocio](#reglas-de-negocio)
-6. [Casos de Uso](#casos-de-uso)
+4. [Arquitectura y Tecnologías](#arquitectura-y-tecnologías)
+5. [Roles y Módulos](#roles-y-módulos)
+6. [Requerimientos](#requerimientos)
+7. [Reglas de Negocio](#reglas-de-negocio)
+8. [Casos de Uso](#casos-de-uso)
+9. [Alcance Futuro](#alcance-futuro)
+10. [Anexos](#anexos)
 
 ---
 
@@ -19,30 +23,29 @@
 
 ### Descripción General
 
-SistemaGarita es una plataforma web integral diseñada para optimizar y centralizar el control de acceso y registro de visitas en comunidades residenciales, conjuntos cerrados y condominio. El sistema proporciona una solución moderna, escalable y segura para:
+SistemaGarita es una plataforma web para controlar y centralizar el registro de visitas
+en comunidades residenciales (condominios, residenciales, conjuntos cerrados). Permite:
 
-- Registrar la entrada y salida de visitantes
-- Gestionar residentes y sus datos
-- Controlar acceso basado en roles
-- Mantener histórico detallado de visitas
-- Generar reportes y estadísticas
+- Registrar entrada y salida de visitantes en la garita.
+- Que los vecinos **preregistren** sus visitas y obtengan un **código QR** para agilizar el ingreso.
+- Consultar el histórico de visitas con filtros.
+- Gestionar usuarios (administrativos, seguridad, vecinos) y sus permisos.
+- Visualizar estadísticas en un **dashboard** de gráficas.
 
 ### Contexto
 
-Muchas comunidades residenciales utilizan métodos manuales (libretas, Excel, papelería) para registrar visitantes, lo que genera:
-- Pérdida de información
-- Falta de trazabilidad
-- Ineficiencia operativa
-- Problemas de seguridad
-- Dificultad en búsquedas y reportes
+Muchas comunidades registran visitantes con métodos manuales (libretas, Excel), lo que produce:
+- Pérdida de información y falta de trazabilidad.
+- Ineficiencia operativa en la garita.
+- Problemas de seguridad.
+- Dificultad para buscar registros y obtener estadísticas.
 
 ### Público Objetivo
 
-- **Vecinos/Residentes:** Acceso a información de sus visitas
-- **Guardias de Seguridad:** Registro y gestión de accesos
-- **Administradores:** Gestión completa del sistema
-- **Gerentes de Empresas:** Gestión de servicios
-- **Supervisores:** Generación de reportes
+- **Vecinos/Residentes:** preregistran visitas, obtienen el QR y consultan su historial.
+- **Personal de Seguridad (guardias):** registran ingresos/salidas en la garita.
+- **Personal Administrativo:** gestiona usuarios y consulta información.
+- **Administrador Total:** acceso completo al sistema.
 
 ---
 
@@ -50,27 +53,27 @@ Muchas comunidades residenciales utilizan métodos manuales (libretas, Excel, pa
 
 ### Situación Actual (As-Is)
 
-[**INFORMACIÓN A COMPLETAR POR EL USUARIO**]
+En comunidades sin un sistema digital, el control de visitas se lleva en papel o en hojas de
+cálculo en la caseta de seguridad. El guardia anota manualmente el nombre del visitante, a quién
+visita y la hora. Esto implica:
 
-**Describe cómo se maneja actualmente:**
-- ¿Cómo se registran las visitas hoy?
-- ¿Qué sistemas se usan?
-- ¿Cuáles son los principales problemas?
-- ¿Quién es responsable de esta información?
-
----
+- **Registro lento** en horas pico, generando filas en la entrada.
+- **Información dispersa y poco confiable** (letra ilegible, hojas perdidas).
+- **Sin trazabilidad**: es difícil saber quién entró, cuándo salió o quién autorizó el acceso.
+- **El vecino no participa**: no puede avisar de una visita por adelantado ni consultar su historial.
+- **Sin estadísticas**: imposible conocer horas pico, visitantes frecuentes o carga por guardia.
 
 ### Situación Deseada (To-Be)
 
-El sistema SistemaGarita resuelve:
+SistemaGarita resuelve:
 
-✅ **Automatización:** Registro digital automático de entrada/salida  
-✅ **Trazabilidad:** Histórico completo y auditable de todas las visitas  
-✅ **Seguridad:** Control de acceso basado en roles y permisos  
-✅ **Eficiencia:** Búsqueda y filtrado rápido de registros  
-✅ **Reportes:** Generación automática de estadísticas  
-✅ **Accesibilidad:** Disponible 24/7 desde cualquier dispositivo  
-✅ **Escalabilidad:** Crece con la comunidad  
+✅ **Automatización:** registro digital de entrada/salida con hora del servidor (zona horaria local).
+✅ **Preregistro con QR:** el vecino preregistra y genera un QR; el guardia lo escanea para ingresar la visita.
+✅ **Trazabilidad:** histórico completo y auditable (eventos de aplicación registrados).
+✅ **Seguridad:** autenticación JWT y control de acceso por módulos.
+✅ **Eficiencia:** búsqueda y filtrado rápido de registros.
+✅ **Estadísticas:** dashboard de gráficas (visitas por mes, horas pico, visitantes frecuentes, etc.).
+✅ **Despliegue simple:** todo el stack se levanta con Docker.
 
 ---
 
@@ -78,42 +81,116 @@ El sistema SistemaGarita resuelve:
 
 ### Objetivos Generales
 
-1. **Centralizar** la gestión de visitantes en una plataforma única
-2. **Mejorar** la seguridad y control de acceso
-3. **Optimizar** procesos operacionales de seguridad
-4. **Proporcionar** transparencia a residentes
-5. **Facilitar** toma de decisiones con datos confiables
+1. **Centralizar** la gestión de visitantes en una plataforma única.
+2. **Mejorar** la seguridad y el control de acceso.
+3. **Optimizar** el proceso de ingreso en la garita.
+4. **Dar transparencia** a los residentes sobre sus visitas.
+5. **Facilitar la toma de decisiones** con datos y estadísticas.
 
 ### Objetivos Específicos
 
-#### Corto Plazo (Mes 1-2)
-- ✅ Implementar registro básico de visitantes
-- ✅ Crear módulo de autenticación de usuarios
-- ✅ Desarrollar interfaz intuitiva para guardias
-- ✅ Establecer base de datos segura
+#### Implementado (entrega actual)
+- ✅ Autenticación con JWT y cierre de sesión por inactividad.
+- ✅ Control de acceso por módulos (RBAC).
+- ✅ Registro de visitas en garita (con QR o nueva visita).
+- ✅ Preregistro de visitas por el vecino con generación y descarga de **QR**.
+- ✅ Cancelación de preregistro (invalida el QR).
+- ✅ Registro de salida ("dar salida").
+- ✅ Historial de visitas con búsqueda y filtros avanzados.
+- ✅ Gestión de usuarios (crear / modificar) con validación.
+- ✅ Dashboard de estadísticas con gráficas y KPIs, filtrado por módulo.
+- ✅ Despliegue completo con Docker (datos de prueba automáticos).
 
-#### Mediano Plazo (Mes 3-4)
-- [ ] **A COMPLETAR:** Funcionalidades adicionales planeadas
-- [ ] Módulo de reportes avanzados
-- [ ] Integración con sistemas externos (si aplica)
-- [ ] Capacitación de usuarios
-
-#### Largo Plazo (Mes 5+)
-- [ ] **A COMPLETAR:** Planes de expansión
-- [ ] Análisis predictivo
-- [ ] Integración con reconocimiento facial (opcional)
-- [ ] App móvil nativa
+#### Alcance futuro (no implementado)
+Ver sección [Alcance Futuro](#alcance-futuro): exportación de reportes a PDF/Excel,
+recuperación de contraseña por correo real, notificaciones push, app móvil, etc.
 
 ### Indicadores de Éxito (KPIs)
 
 | KPI | Meta | Métrica |
 |-----|------|---------|
-| **Cobertura de registros** | 100% | Todas las visitas registradas |
+| **Cobertura de registros** | 100% | Todas las visitas registradas digitalmente |
+| **Velocidad de registro en garita** | < 30 seg | Tiempo de ingreso con QR |
+| **Adopción del preregistro** | Creciente | % de visitas preregistradas vs. normales |
 | **Velocidad de búsqueda** | < 2 seg | Tiempo para encontrar registros |
-| **Disponibilidad del sistema** | 99% | Uptime mensual |
-| **Adopción de usuarios** | 95% | % de usuarios activos |
-| **Satisfacción de usuarios** | ≥ 8/10 | Encuesta de satisfacción |
-| **Reducción de tiempo de registro** | 50% | Comparado con método manual |
+| **Disponibilidad del sistema** | ≥ 99% | Uptime mensual |
+
+---
+
+## Arquitectura y Tecnologías
+
+### Stack Tecnológico
+
+| Capa | Tecnología |
+|------|------------|
+| **Frontend** | React 18 + Vite, Material UI (MUI), React Router, TanStack React Query, recharts (gráficas), qrcode.react (QR) |
+| **Backend** | Python 3.13, FastAPI, SQLAlchemy, JWT (python-jose), passlib (bcrypt_sha256) |
+| **Base de datos** | PostgreSQL 15 |
+| **Infraestructura** | Docker / Docker Compose; gestor de dependencias `uv` |
+
+### Componentes (servicios Docker)
+
+- **db**: PostgreSQL 15. Inicializa el esquema desde `backend/baseline_schema.sql`.
+- **backend**: API FastAPI (puerto 8000).
+- **frontend**: React + Vite (puerto 5173).
+- **seed** y **seed-demo**: servicios *one-shot* que cargan datos de prueba automáticamente
+  (usuarios, visitas y un historial demo para las gráficas). Idempotentes.
+
+### Despliegue
+
+El proyecto se ejecuta **exclusivamente con Docker** (sin instalación local):
+clonar → copiar `backend/SistemaGaritaService/.env.example` a `.env` → `docker compose up -d`.
+
+### Zona horaria
+
+El sistema opera en **hora local de Guatemala (UTC-6)** para todos los timestamps de visitas.
+
+---
+
+## Roles y Módulos
+
+> **Importante:** el control de acceso se basa en **módulos**, no directamente en el rol.
+> Cada rol tiene asignado un conjunto de módulos (tabla `RolModulo`), y el token de sesión
+> entrega al frontend la lista de módulos del usuario. La interfaz muestra/oculta cada
+> opción y gráfica según los módulos que posea.
+
+### Roles (tabla `Roles`)
+
+| idRol | Rol | Descripción |
+|-------|-----|-------------|
+| 1 | **AdministradorTotal** | Acceso a todos los módulos |
+| 2 | **Administrativo** | Gestión y consulta (sin registro en garita) |
+| 3 | **Seguridad** | Personal de garita (registro y salida de visitas) |
+| 4 | **Vecino** | Residente (preregistro y consulta de sus visitas) |
+
+### Módulos (tabla `Modulos`)
+
+| idMódulo | Módulo | Para qué sirve |
+|----------|--------|----------------|
+| 1 | Registro de visitas | Registrar ingreso en la garita |
+| 2 | Preregistro de visitas | Que el vecino preregistre y genere QR |
+| 3 | Consulta de placas | Ver/buscar por placa de vehículo |
+| 4 | Consulta historial de visitas | Ver el historial |
+| 5 | Visitas activas | Ver/filtrar visitas en curso |
+| 6 | Historial completo | Ver datos de todos los vecinos |
+| 7 | Salida de visita | Registrar la salida |
+| 8 | Gestión de vecinos | Crear/editar usuarios vecinos |
+| 9 | Gestión de seguridad | Crear/editar usuarios de seguridad |
+
+### Asignación de módulos por rol (tabla `RolModulo`)
+
+| Rol | Módulos asignados |
+|-----|-------------------|
+| AdministradorTotal (1) | 1, 2, 3, 4, 5, 6, 7, 8, 9 |
+| Administrativo (2) | 3, 4, 5, 6, 8, 9 |
+| Seguridad (3) | 1, 3, 4, 5, 7 |
+| Vecino (4) | 2, 4, 5 |
+
+### Pantalla inicial por perfil
+
+- **Administrador (módulos de gestión 8/9):** aterriza en el **Dashboard**.
+- **Seguridad:** aterriza en **Registro de visitas**.
+- **Vecino:** aterriza en **Preregistro de visitas**.
 
 ---
 
@@ -121,487 +198,278 @@ El sistema SistemaGarita resuelve:
 
 ### Requerimientos Funcionales
 
-#### RF1: Gestión de Usuarios
-- [ ] **A COMPLETAR:** Especificar todos los tipos de usuarios
-- Crear, editar, eliminar usuarios
-- Asignar roles y permisos
-- Cambiar contraseña
-- Recuperación de contraseña
-- Gestión de sesiones
+#### RF1: Autenticación y sesión
+- Iniciar sesión con **código de usuario** y contraseña (JWT).
+- Cierre de sesión manual y **automático por inactividad** (configurable, por defecto 15 min).
+- Carga del menú y rutas según los **módulos** del usuario.
 
-#### RF2: Registro de Visitas
-- Crear registro de entrada de visitante
-- Registrar salida de visitante
-- Asociar visitante con residente
-- Registrar información de empresa (si aplica)
-- Editar información de visita
-- Eliminar registro (con auditoría)
+#### RF2: Registro de visitas (garita) — *Seguridad/Admin*
+- Buscar un preregistro por **código QR** y completar/confirmar el ingreso.
+- Registrar una **visita nueva** sin preregistro (indicando el código único del vecino).
+- Capturar datos: nombre del visitante, identificación, placa, tipo de vehículo, dirección.
+- Registrar la **salida** de una visita ("dar salida").
 
-#### RF3: Búsqueda y Filtrado
-- Búsqueda por nombre de visitante
-- Búsqueda por residente/vecino
-- Búsqueda por empresa
-- Filtro por rango de fechas
-- Búsqueda por hora
-- [ ] **A COMPLETAR:** Otros criterios de búsqueda
+#### RF3: Preregistro de visitas — *Vecino*
+- Elegir un **visitante frecuente** (de los últimos 2 meses) o registrar una visita nueva.
+- Generar un **código QR** descargable para la visita.
+- **Cancelar** un preregistro pendiente (deja el QR inutilizable).
+- Ver el estado de la visita activa (esperando llegada / en curso).
 
-#### RF4: Reportes
-- Reporte de visitas por día
-- Reporte de visitas por residente
-- Reporte de visitas por empresa
-- Reporte de horas pico
-- Exportar a PDF/Excel
-- [ ] **A COMPLETAR:** Reportes adicionales requeridos
+#### RF4: Búsqueda y filtrado (historial)
+- Búsqueda específica: por fecha de ingreso/salida, placa, estado, código de vecino.
+- Filtro avanzado en cliente: por visitante, vecino, tipo de vehículo, tipo de visita, dirección, personal que dio acceso, estado.
+- Paginación de resultados.
 
-#### RF5: Gestión de Empresas
-- Crear empresa
-- Editar información de empresa
-- Asignar responsables
-- Consultar visitas de empresa
-- [ ] **A COMPLETAR:** Funcionalidades adicionales
+#### RF5: Dashboard de estadísticas
+- KPIs: total de visitas, en curso, % preregistradas, visitantes únicos.
+- Gráficas (cada una visible según el módulo del usuario):
+  - Visitas por mes, Horas pico, Visitantes frecuentes,
+  - Vecinos con más visitas, Personal de seguridad con más accesos,
+  - Tipo de visita (preregistro vs. normal), Tipo de vehículo.
 
-#### RF6: Control de Acceso
-- Autenticación con JWT
-- Control basado en roles (RBAC)
-- Cierre de sesión automático
-- Validación de permisos en cada acción
-- Auditoría de acciones sensibles
+#### RF6: Gestión de usuarios — *Administrativo/Admin*
+- Crear usuario (nombre, correo, contraseña, rol, tipo de miembro; datos de vecino si aplica).
+- Modificar usuario (datos y estado) buscándolo por idUsuario.
+- Validación de campos en el formulario (inline por campo).
+
+#### RF7: Control de acceso (RBAC por módulos)
+- Autenticación con JWT.
+- Cada ruta y opción de menú se autoriza según los módulos del usuario.
+- Registro de eventos de aplicación (auditoría básica) en operaciones sensibles.
 
 ### Requerimientos No Funcionales
 
 #### RNF1: Rendimiento
-- **Carga de página:** < 2 segundos
-- **Búsqueda:** < 2 segundos
-- **Generación de reportes:** < 5 segundos
-- **Consultas a BD:** < 1 segundo
+- Carga de página y búsquedas en pocos segundos.
+- Consultas del historial limitadas (máx. 100 resultados) para mantener respuesta ágil.
 
 #### RNF2: Seguridad
-- Encriptación de contraseñas (bcrypt)
-- HTTPS/TLS para comunicaciones
-- Validación de entrada (prevenir SQL injection)
-- Logs de auditoría completos
-- Acceso restringido a bases de datos
-- [ ] **A COMPLETAR:** Requisitos de seguridad adicionales (2FA, etc.)
+- Contraseñas encriptadas con **bcrypt_sha256** (passlib).
+- Autenticación por token JWT con expiración.
+- Validación de entrada en backend y frontend.
+- Registro de eventos (quién hizo qué) en la tabla `RegistrosAplicacion`.
+- *(Futuro)* HTTPS/TLS en producción, 2FA.
 
-#### RNF3: Disponibilidad
-- Uptime mínimo: 99%
-- Recuperación ante desastres: < 1 hora
-- Backup diario de datos
-- Plan de continuidad operativa
+#### RNF3: Disponibilidad y datos
+- Despliegue reproducible con Docker.
+- Datos persistentes en volumen de PostgreSQL.
+- *(Futuro)* respaldos automáticos y plan de recuperación.
 
 #### RNF4: Escalabilidad
-- Soportar hasta **[CANTIDAD A COMPLETAR]** usuarios simultáneos
-- Soportar hasta **[CANTIDAD A COMPLETAR]** registros de visitas
-- [ ] Crecimiento proyectado por año: **[COMPLETAR]**
+- Arquitectura por servicios (db / backend / frontend) lista para crecer.
+- Pensado para una comunidad residencial (cientos de vecinos, miles de visitas/año).
 
 #### RNF5: Compatibilidad
-- Navegadores: Chrome, Firefox, Safari, Edge (últimas 2 versiones)
-- Dispositivos: Desktop, Tablet, Móvil
-- Sistemas operativos: Windows, macOS, Linux
-- Resoluciones: desde 320px (móvil) hasta 2560px (ultra-wide)
+- Navegadores modernos (Chrome, Firefox, Edge, Safari — últimas 2 versiones).
+- Diseño **responsivo** (escritorio, tablet y móvil).
 
-#### RNF6: Mantenibilidad
-- Código limpio y documentado
-- Cobertura de pruebas: > 80%
-- Documentación técnica completa
-- Fácil despliegue con Docker
+#### RNF6: Mantenibilidad y portabilidad
+- Código organizado por capas (rutas / servicios / modelos en backend; páginas / hooks / componentes en frontend).
+- Componentes de UI reutilizables (inputs, selects, botones "prefab").
+- **Portabilidad:** imports con caso de archivo exacto para funcionar en Windows, Linux y macOS.
+- Despliegue con un solo comando.
 
 ---
 
 ## Reglas de Negocio
 
-### RN1: Autenticación y Autorización
+### RN1: Autenticación y autorización
+- **RN1.1:** Cada usuario inicia sesión con su **código de usuario** y contraseña.
+- **RN1.2:** Las contraseñas se almacenan **encriptadas** (nunca en texto plano). La contraseña requiere mínimo 6 caracteres al crear el usuario.
+- **RN1.3:** El token JWT tiene expiración configurable (por defecto 15 minutos).
+- **RN1.4:** La sesión se cierra automáticamente tras inactividad (por defecto 15 minutos).
+- **RN1.5:** El acceso a cada módulo/pantalla depende de los **módulos** asignados al rol del usuario.
 
-- **RN1.1:** Cada usuario debe tener credenciales únicas (email/contraseña)
-- **RN1.2:** Las contraseñas deben cumplir requisitos mínimos:
-  - Mínimo 8 caracteres
-  - Contener mayúsculas, minúsculas, números
-  - Puede incluir caracteres especiales
-- **RN1.3:** El token JWT expira después de **30 minutos** de inactividad
-- **RN1.4:** La sesión se cierra automáticamente si hay inactividad
-- **RN1.5:** Un usuario no puede tener dos sesiones simultáneas
-- [ ] **A COMPLETAR:** Otras reglas de autenticación
+### RN2: Roles y permisos (por módulo)
 
-### RN2: Roles y Permisos
+| Acción | Vecino (4) | Seguridad (3) | Administrativo (2) | Admin Total (1) |
+|--------|:----------:|:-------------:|:------------------:|:---------------:|
+| Preregistrar visita (generar QR) | ✅ | ❌ | ❌ | ✅ |
+| Registrar ingreso en garita | ❌ | ✅ | ❌ | ✅ |
+| Dar salida a visita | ❌ | ✅ | ❌ | ✅ |
+| Ver historial | ✅ (módulo 4) | ✅ | ✅ | ✅ |
+| Ver datos de todos los vecinos | ❌ | ✅ (módulo 6 no) | ✅ | ✅ |
+| Gestionar usuarios | ❌ | ❌ | ✅ | ✅ |
+| Ver dashboard | ✅ | ✅ | ✅ | ✅ |
 
-| Rol | Crear Visita | Ver Todas las Visitas | Gestionar Usuarios | Editar Visita | Eliminar Visita |
-|-----|--------------|----------------------|-------------------|---------------|-----------------|
-| **Vecino (4)** | ❌ | ❌ Solo suyas | ❌ | ❌ | ❌ |
-| **Guardia (5)** | ✅ | ✅ | ❌ | ✅ | ❌ |
-| **Gerente (6)** | ✅ | ✅ Empresas | ✅ Empresas | ✅ Empresas | ❌ |
-| **Supervisor (7)** | ✅ | ✅ | ✅ Limitado | ✅ | ❌ |
-| **Administrador (3)** | ✅ | ✅ | ✅ | ✅ | ✅ |
+- **RN2.1:** El acceso real se determina por **módulos**, no por el nombre del rol.
+- **RN2.2:** El dashboard es accesible por todos, pero **cada gráfica** se muestra según el módulo (p. ej. "Vecinos con más visitas" requiere el módulo de historial completo).
 
-- **RN2.1:** Los vecinos solo pueden ver sus propios datos
-- **RN2.2:** Los guardias ven todas las visitas pero no pueden eliminar
-- **RN2.3:** Solo administradores pueden crear/eliminar usuarios
-- [ ] **A COMPLETAR:** Otros permisos específicos
+### RN3: Preregistro y código QR
+- **RN3.1:** Al preregistrar, el sistema genera un **código QR único** (`dataQr`) asociado a la visita.
+- **RN3.2:** El QR solo es válido mientras la visita está en estado **Pendiente**; al ingresar o cancelarse, deja de funcionar.
+- **RN3.3:** El vecino puede **cancelar** un preregistro pendiente; esto lo finaliza e **invalida el QR**.
+- **RN3.4:** El banner del vecino indica el estado: **esperando llegada** (Pendiente) o **visita en curso** (ingresó).
+- **RN3.5:** Solo se considera "esperando/en curso" el **último** registro del vecino; preregistros viejos que nunca llegaron no bloquean nuevos.
 
-### RN3: Registro de Visitas
+### RN4: Registro de visitas
+- **RN4.1:** Una visita requiere un **vecino válido** y datos del visitante (nombre, dirección, tipo de vehículo).
+- **RN4.2:** La **placa es obligatoria** salvo que el tipo de vehículo sea **Peatón**.
+- **RN4.3:** Toda visita se registra con **hora del servidor** (zona horaria local de Guatemala).
+- **RN4.4:** La hora de **salida** la fija el sistema al "dar salida" (no se puede dar salida dos veces).
+- **RN4.5:** Estados de la visita: **Pendiente** (preregistrada) → **En curso** (ingresó) → **Finalizada** (salió).
 
-- **RN3.1:** Una visita requiere:
-  - Residente/vecino válido
-  - Nombre del visitante
-  - Hora de entrada
-  - (Opcional) Empresa, teléfono, motivo
-- **RN3.2:** Una visita no puede tener entrada > salida
-- **RN3.3:** El residente debe existir en el sistema antes de registrar visita
-- **RN3.4:** Toda visita se registra con timestamp automático del servidor
-- **RN3.5:** No se puede registrar visita de fecha futura
-- **RN3.6:** [ ] **A COMPLETAR:** Hora máxima de registro (ej. no registrar visitas de hace >72 horas)
+### RN5: Datos y privacidad
+- **RN5.1:** Los datos de los vecinos son confidenciales.
+- **RN5.2:** Un vecino solo ve la información relacionada con sus propias visitas.
+- **RN5.3:** El personal administrativo/seguridad ve la información acorde a sus módulos.
+- **RN5.4:** Las operaciones sensibles (crear/editar/registrar) quedan registradas como eventos de aplicación.
 
-### RN4: Datos y Privacidad
+### RN6: Integridad de datos
+- **RN6.1:** Cada visita está ligada a un vecino, a datos de visita y al usuario que la registró.
+- **RN6.2:** Los catálogos (roles, módulos, tipos de vehículo, estados) se cargan al inicializar la base.
+- **RN6.3:** Los identificadores se generan automáticamente (claves autoincrementales).
 
-- **RN4.1:** Los datos de vecinos son confidenciales
-- **RN4.2:** Los vecinos no pueden ver datos de otros vecinos
-- **RN4.3:** Los guardias solo ven datos necesarios para su función
-- **RN4.4:** Todos los cambios se auditan (quién, cuándo, qué cambió)
-- **RN4.5:** Los registros se guardan indefinidamente (posible cumplimiento legal)
-- **RN4.6:** [ ] **A COMPLETAR:** Política de eliminación de datos (si aplica)
-
-### RN5: Integridad de Datos
-
-- **RN5.1:** No se pueden tener dos registros exactamente iguales en la misma hora
-- **RN5.2:** Cada acción que modifique datos debe quedar registrada
-- **RN5.3:** Las eliminaciones lógicas (soft delete) se prefieren a hard delete
-- **RN5.4:** Backup automático diario de la base de datos
-- [ ] **A COMPLETAR:** Otras reglas de integridad
-
-### RN6: Empresas y Responsables
-
-- **RN6.1:** Una empresa debe tener al menos un responsable
-- **RN6.2:** Un responsable puede estar asociado a múltiples empresas
-- **RN6.3:** Solo gerentes pueden crear/editar empresas
-- **RN6.4:** Los cambios en empresa requieren aprobación de administrador
-- [ ] **A COMPLETAR:** Otras reglas de empresas
-
-### RN7: Reportes
-
-- **RN7.1:** Los vecinos pueden descargar solo sus propios reportes
-- **RN7.2:** Los guardias pueden descargar reportes de todas las visitas
-- **RN7.3:** Los reportes incluyen fecha/hora de generación
-- **RN7.4:** Los reportes incluyen quién los generó (auditoría)
-- [ ] **A COMPLETAR:** Otras reglas de reportes
+### RN7: Estadísticas
+- **RN7.1:** El dashboard agrega la información de las visitas que el usuario tiene permitido ver.
+- **RN7.2:** Las gráficas se muestran según los módulos del usuario.
 
 ---
 
 ## Casos de Uso
 
-### Diagrama de Contexto
+### Actores
 
-```
-┌─────────────────────────────────────────────────┐
-│                 SistemaGarita                   │
-├─────────────────────────────────────────────────┤
-│                                                 │
-│  👤 Vecino        👮 Guardia       🔑 Admin     │
-│   (Ver visitas)   (Registrar)   (Gestionar)    │
-│                                                 │
-│    ├─ Autenticarse                            │
-│    ├─ Consultar registros                     │
-│    ├─ Cambiar contraseña                      │
-│    └─ Descargar reportes                      │
-│                                                 │
-└─────────────────────────────────────────────────┘
-```
+- **Vecino** — preregistra y consulta sus visitas.
+- **Seguridad (Guardia)** — registra ingresos y salidas en la garita.
+- **Administrativo / Administrador Total** — gestiona usuarios y consulta información.
 
-### Casos de Uso Principales
+### CU1: Iniciar Sesión
+**Actores:** Todos · **Estado:** ✅ Implementado
+1. El usuario ingresa su **código de usuario** y contraseña.
+2. El sistema valida credenciales y genera un **token JWT** con los módulos del usuario.
+3. Es redirigido a su pantalla inicial según su perfil (admin → dashboard; seguridad → registro; vecino → preregistro).
+- *Alterno:* credenciales inválidas → mensaje de error.
 
-#### CU1: Iniciar Sesión
+### CU2: Preregistrar Visita y generar QR
+**Actores:** Vecino · **Estado:** ✅ Implementado
+1. El vecino abre **Preregistro de visitas**.
+2. Elige un **visitante frecuente** (últimos 2 meses) o "Nueva visita".
+3. Crea el preregistro; el sistema genera un **código QR**.
+4. El vecino puede **descargar** el QR (PNG) para compartirlo con su visita.
+- **Postcondición:** queda una visita **Pendiente** y el vecino ve el banner "esperando llegada".
 
-**Actores:** Todos los usuarios
+### CU3: Cancelar Preregistro
+**Actores:** Vecino · **Estado:** ✅ Implementado
+1. Con una visita pendiente, el vecino pulsa **"Cancelar preregistro"** y confirma.
+2. El sistema finaliza el preregistro e **invalida el QR**.
+- **Postcondición:** el QR ya no sirve en la garita; el vecino puede preregistrar de nuevo.
 
-**Precondición:** El usuario existe en el sistema
+### CU4: Registrar Ingreso en la Garita (con QR o nueva visita)
+**Actores:** Seguridad, Admin · **Estado:** ✅ Implementado
+1. El guardia abre **Registro de visitas**.
+2. **Con QR:** ingresa/escanea el código QR → el sistema carga los datos del preregistro → confirma el ingreso.
+3. **Nueva visita:** captura código único del vecino, nombre del visitante, identificación, **tipo de vehículo** y **placa** (obligatoria salvo peatón), dirección.
+4. El sistema registra la visita con hora del servidor (estado **En curso**).
+- *Validación:* placa obligatoria si el tipo de vehículo no es Peatón.
 
-**Flujo Principal:**
-1. Usuario ingresa a la plataforma
-2. Introduce email y contraseña
-3. Sistema valida credenciales
-4. Sistema genera token JWT
-5. Usuario es redirigido al dashboard
+### CU5: Registrar Salida
+**Actores:** Seguridad, Admin · **Estado:** ✅ Implementado
+1. En el **Historial de visitas**, el guardia ubica una visita **En curso**.
+2. Pulsa **"Dar salida"**.
+3. El sistema fija la hora de salida (local) y marca la visita como **Finalizada**.
 
-**Flujo Alterno (Credenciales inválidas):**
-1. Sistema muestra error "Email o contraseña incorrectos"
-2. Usuario intenta nuevamente o solicita recuperación
+### CU6: Consultar Historial de Visitas
+**Actores:** Todos (filtrado por módulo) · **Estado:** ✅ Implementado
+1. El usuario abre **Historial de visitas**.
+2. Aplica **búsqueda específica** (fechas, placa, estado, código de vecino) o **filtros avanzados** (visitante, vecino, tipo de vehículo, tipo de visita, etc.).
+3. El sistema muestra los resultados en tabla, con paginación y píldoras de color por estado/tipo.
 
-**Postcondición:** Usuario autenticado y con sesión activa
+### CU7: Ver Dashboard de Estadísticas
+**Actores:** Todos (gráficas según módulo) · **Estado:** ✅ Implementado
+1. El usuario abre el **Dashboard**.
+2. Ve KPIs (total, en curso, % preregistradas, visitantes únicos).
+3. Navega entre pestañas de gráficas disponibles para su perfil.
 
-**Prioridad:** ALTA | **Estado:** ✅ IMPLEMENTADO
+### CU8: Crear Usuario
+**Actores:** Administrativo, Admin · **Estado:** ✅ Implementado
+1. En **Gestión de Usuarios**, elige "Crear usuario".
+2. Completa nombre, correo, contraseña, **rol** y **tipo de miembro**; si es vecino, además teléfono, dirección y número de casa.
+3. El sistema valida los campos (mostrando errores por campo) y crea el usuario.
+- *Validación:* correo con formato válido, contraseña mínima de 6 caracteres, rol y tipo de miembro requeridos.
 
----
+### CU9: Modificar Usuario
+**Actores:** Administrativo, Admin · **Estado:** ✅ Implementado
+1. En **Gestión de Usuarios**, elige "Modificar usuario" y busca por **idUsuario**.
+2. El sistema carga los datos; el usuario edita y guarda.
+- **Postcondición:** datos del usuario actualizados (con fecha de modificación).
 
-#### CU2: Registrar Nueva Visita (Entrada)
-
-**Actores:** Guardia, Administrador
-
-**Precondición:** 
-- Usuario autenticado
-- Residente existe en el sistema
-
-**Flujo Principal:**
-1. Guardia accede a "Nueva Visita"
-2. Selecciona residente (búsqueda o código)
-3. Ingresa datos del visitante:
-   - Nombre completo
-   - Teléfono (opcional)
-   - Empresa (opcional)
-   - Motivo de visita (opcional)
-4. Haz clic en "Registrar Entrada"
-5. Sistema registra con timestamp automático
-6. Mostrar confirmación con detalles
-
-**Flujo Alterno (Residente no existe):**
-1. Sistema muestra error
-2. Guardia puede crear residente o buscar alternativa
-
-**Validaciones:**
-- Nombre visitante: no vacío, máx 100 caracteres
-- Teléfono: formato válido (si se ingresa)
-- Residente: debe existir
-
-**Postcondición:** Visita registrada en la BD con fecha/hora
-
-**Prioridad:** ALTA | **Estado:** ✅ IMPLEMENTADO
+### CU10: Cierre de sesión por inactividad
+**Actores:** Todos · **Estado:** ✅ Implementado
+1. Tras un periodo de inactividad configurable, el sistema cierra la sesión y redirige al login.
 
 ---
 
-#### CU3: Registrar Salida de Visitante
+## Alcance Futuro
 
-**Actores:** Guardia, Administrador
+Funcionalidades contempladas pero **no implementadas** en esta entrega:
 
-**Precondición:**
-- Usuario autenticado
-- Existe visita con entrada pero sin salida
-
-**Flujo Principal:**
-1. Guardia accede a "Visitas Activas"
-2. Busca al visitante
-3. Haz clic en "Registrar Salida"
-4. Sistema registra hora de salida automáticamente
-5. Mostrar confirmación
-
-**Validaciones:**
-- Hora de salida >= Hora de entrada
-
-**Postcondición:** Visita completada (entrada + salida)
-
-**Prioridad:** ALTA | **Estado:** ✅ IMPLEMENTADO
-
----
-
-#### CU4: Buscar Registros de Visitas
-
-**Actores:** Todos los usuarios (filtrado por rol)
-
-**Precondición:** Usuario autenticado
-
-**Flujo Principal:**
-1. Usuario accede a "Mis Visitas" o "Buscar Visitas"
-2. Opción A (Búsqueda simple):
-   - Ingresa nombre y presiona Enter
-   - Sistema retorna resultados
-3. Opción B (Búsqueda avanzada):
-   - Selecciona filtros (fecha desde, fecha hasta, empresa, etc.)
-   - Haz clic en "Buscar"
-   - Sistema retorna resultados filtrados
-
-**Validaciones:**
-- Fechas válidas (desde <= hasta)
-- Máximo 1000 resultados por búsqueda
-- Filtros según rol del usuario
-
-**Postcondición:** Resultados mostrados en tabla
-
-**Prioridad:** ALTA | **Estado:** ✅ IMPLEMENTADO
-
----
-
-#### CU5: Descargar Reporte
-
-**Actores:** Guardia, Administrador, (Vecino de sus propias visitas)
-
-**Precondición:** 
-- Usuario autenticado
-- Datos disponibles para el rango seleccionado
-
-**Flujo Principal:**
-1. Usuario accede a "Reportes"
-2. Selecciona tipo de reporte:
-   - Visitas por día
-   - Visitas por empresa
-   - Visitantes frecuentes
-   - Horas pico
-3. Selecciona rango de fechas
-4. Elige formato (PDF o Excel)
-5. Haz clic en "Descargar"
-6. Sistema genera reporte y descarga
-
-**Validaciones:**
-- Rango de fechas válido
-- Permisos para acceder a datos
-
-**Postcondición:** Archivo descargado al dispositivo del usuario
-
-**Prioridad:** MEDIA | **Estado:** ✅ IMPLEMENTADO
-
----
-
-#### CU6: Crear Nuevo Usuario
-
-**Actores:** Administrador
-
-**Precondición:**
-- Usuario autenticado como Administrador
-- Email no existe en el sistema
-
-**Flujo Principal:**
-1. Admin accede a "Gestión de Usuarios"
-2. Haz clic en "+ Nuevo Usuario"
-3. Completa formulario:
-   - Nombre completo
-   - Email
-   - Rol (Vecino, Guardia, Gerente, etc.)
-   - [ ] **A COMPLETAR:** Otros campos requeridos
-4. Sistema genera contraseña temporal
-5. Envía email al usuario con instrucciones
-6. Usuario cambia contraseña en primer login
-
-**Validaciones:**
-- Email único en el sistema
-- Email con formato válido
-- Nombre no vacío
-
-**Postcondición:** Usuario creado y notificado
-
-**Prioridad:** MEDIA | **Estado:** ✅ IMPLEMENTADO
-
----
-
-#### CU7: Cambiar Contraseña
-
-**Actores:** Todos los usuarios
-
-**Precondición:** Usuario autenticado
-
-**Flujo Principal:**
-1. Usuario accede a "Mi Perfil"
-2. Haz clic en "Cambiar Contraseña"
-3. Ingresa contraseña actual
-4. Ingresa nueva contraseña (dos veces)
-5. Haz clic en "Actualizar"
-6. Sistema valida y guarda
-7. Mostrar confirmación "Contraseña actualizada"
-
-**Validaciones:**
-- Contraseña actual correcta
-- Nueva contraseña cumple requisitos
-- Nueva contraseña ≠ Contraseña actual
-- Confirmación coincide con nueva contraseña
-
-**Postcondición:** Contraseña actualizada
-
-**Prioridad:** MEDIA | **Estado:** ✅ IMPLEMENTADO
-
----
-
-#### CU8: Ver Mis Datos (Vecino)
-
-**Actores:** Vecino
-
-**Precondición:** Usuario autenticado como Vecino
-
-**Flujo Principal:**
-1. Vecino accede al Dashboard
-2. Ve información:
-   - Código de Residente único
-   - Nombre completo
-   - Correo
-   - Teléfono
-   - Dirección
-3. Opción para editar teléfono/dirección
-4. Opción para ver histórico de visitas
-
-**Postcondición:** Datos mostrados
-
-**Prioridad:** MEDIA | **Estado:** ✅ IMPLEMENTADO
-
----
-
-### Casos de Uso Adicionales (A COMPLETAR)
-
-#### CU9: Editar Información de Visita
-- [ ] **A COMPLETAR:** Detalles del caso de uso
-- Actores: Guardia, Administrador
-- Precondición: Visita existe
-- Flujo: [Describir pasos]
-
-#### CU10: Eliminar Registro de Visita
-- [ ] **A COMPLETAR:** Detalles del caso de uso
-- Actores: Administrador
-- Precondición: Visita existe, sin dependencias
-- Flujo: [Describir pasos]
-- Nota: ¿Hard delete o soft delete?
-
-#### CU11: Gestionar Empresas
-- [ ] **A COMPLETAR:** Detalles del caso de uso
-- Actores: Gerente, Administrador
-- Precondición: [Describir]
-- Flujo: [Describir pasos]
-
-#### CU12: Asignar Responsable a Empresa
-- [ ] **A COMPLETAR:** Detalles del caso de uso
-
-#### CU13: Generar Alertas por Visitante Frecuente
-- [ ] **A COMPLETAR:** ¿Se requiere esta funcionalidad?
-
-#### CU14: Auditar Acciones de Usuarios
-- [ ] **A COMPLETAR:** ¿Requiere interfaz visual?
+- **Exportación de reportes** a PDF/Excel (actualmente la información se visualiza en el dashboard).
+- **Recuperación y cambio de contraseña** por el propio usuario (incluye envío de correo real;
+  hoy la notificación de visita se **simula** generando un HTML, sin envío SMTP).
+- **Gestión de empresas/proveedores** y responsables.
+- **Notificaciones** push o por correo en tiempo real.
+- **Eliminación de registros/usuarios** (hoy se manejan estados, no borrado).
+- **Doble factor de autenticación (2FA)** y HTTPS gestionado.
+- **Aplicación móvil nativa** y lectura de QR con la cámara del dispositivo.
+- **Análisis avanzado** (predicción de afluencia, alertas por visitante frecuente).
 
 ---
 
 ## Anexos
 
-### Restricciones Técnicas
+### Catálogos del sistema
 
-- [ ] **A COMPLETAR:** ¿Restricciones de hardware?
-- [ ] **A COMPLETAR:** ¿Restricciones de software?
-- [ ] **A COMPLETAR:** ¿Restricciones de presupuesto?
-- [ ] **A COMPLETAR:** ¿Restricciones de tiempo?
+- **Tipos de vehículo:** Automóvil, Motocicleta, Peatón, Camión, Otro.
+- **Estados de visita:** Pendiente, En curso, Finalizada.
+- **Estados de visitante:** Activo, Vetado, Eliminado.
+- **Tipos de miembro:** Administrativo, Seguridad, Vecino.
 
 ### Supuestos
 
-1. Se asume acceso a internet estable
-2. Se asume navegador actualizado en dispositivos de usuarios
-3. Se asume base de datos PostgreSQL disponible
-4. Se asume servidor con mínimo 4GB RAM
-5. [ ] **A COMPLETAR:** Otros supuestos relevantes
+1. La comunidad cuenta con acceso a internet en la garita.
+2. Los usuarios usan un navegador moderno.
+3. El despliegue se hace con Docker en un equipo/servidor con recursos suficientes.
+4. El sistema opera en una sola zona horaria (Guatemala, UTC-6).
 
-### Dependencias Externas
+### Dependencias externas
 
-- [ ] **A COMPLETAR:** ¿APIs externas requeridas?
-- [ ] **A COMPLETAR:** ¿Sistemas legados a integrar?
-- [ ] **A COMPLETAR:** ¿Servicios de terceros?
+- Generación del QR del lado del cliente (librería `qrcode.react`), sin servicios externos.
+- No se integran sistemas legados ni APIs de terceros en esta entrega.
 
 ### Riesgos Identificados
 
 | Riesgo | Probabilidad | Impacto | Mitigación |
-|--------|-------------|--------|-----------|
-| Pérdida de BD | Baja | Alta | Backups diarios, replicación |
-| Baja adopción de usuarios | Media | Media | Capacitación, interfaz intuitiva |
-| Problemas de seguridad | Baja | Alta | Auditoría, pruebas de seguridad |
-| [ ] **A COMPLETAR** | [ ] | [ ] | [ ] |
+|--------|:-----------:|:-------:|------------|
+| Pérdida de la base de datos | Baja | Alta | Volumen persistente; *(futuro)* respaldos automáticos |
+| Baja adopción del preregistro | Media | Media | Interfaz simple, QR descargable, visitantes frecuentes |
+| Acceso indebido por mala asignación de módulos | Media | Alta | Revisión de `RolModulo`, control por módulo en cada ruta |
+| Desfase de zona horaria | Baja | Media | Hora local fija (UTC-6) en todos los timestamps |
+
+### Cómo ejecutar (resumen)
+
+```bash
+# 1. Clonar el repositorio
+# 2. Copiar el .env del backend
+cd backend/SistemaGaritaService && cp .env.example .env && cd ../..
+# 3. Levantar todo
+docker compose up -d
+# Frontend: http://localhost:5173  |  API: http://localhost:8000/docs
+```
+
+Los datos de prueba (usuarios, visitas e historial demo para las gráficas) se cargan
+**automáticamente**. Usuario administrador de ejemplo: código `1`, contraseña `supADMIN`.
 
 ---
 
 ## Control de Versiones
 
-| Versión | Fecha | Autor | Cambios |
-|---------|-------|-------|---------|
-| 1.0 | Mayo 2026 | [Tu nombre] | Documento inicial |
-| [ ] | [ ] | [ ] | [ ] |
+| Versión | Fecha | Cambios |
+|---------|-------|---------|
+| 1.0 | Mayo 2026 | Documento inicial (plantilla con secciones pendientes) |
+| 1.1 | Mayo 2026 | Completado y alineado a la implementación real: roles/módulos, preregistro+QR, cancelación, dashboard, despliegue Docker; se separó el alcance futuro |
 
 ---
 
-**Documento de Especificación de Proyecto**  
-**SistemaGarita v1.0**  
+**Documento de Especificación de Proyecto — SistemaGarita**
 **Última actualización: Mayo 2026**
